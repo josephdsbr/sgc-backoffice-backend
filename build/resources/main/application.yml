@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: sgc-backoffice-backend
+
+  # PostgreSQL (compatível com docker-compose)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sgc_backoffice
+    username: sgc_user
+    password: sgc_secret
+    driver-class-name: org.postgresql.Driver
+
+  # JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Flyway
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
