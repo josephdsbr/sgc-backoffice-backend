@@ -23,3 +23,17 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# JWT (use secret longo em produção; ex.: openssl rand -base64 64)
+app:
+  jwt:
+    secret: ${JWT_SECRET:sgc-backoffice-jwt-secret-key-min-256-bits-for-hs256-please-change-in-production}
+    expiration-ms: 86400000

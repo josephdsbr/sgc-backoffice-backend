@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info:
+  title: SGC Backoffice API
+  description: API do backoffice para gestão de operadora de planos de saúde (empresas, planos, procedimentos, beneficiários e usuários).
+  version: 1.0.0
+  contact:
+    name: SGC Backoffice
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local
+
+paths: {}
+# Os paths são descobertos automaticamente pelos controllers (SpringDoc).
+# Aqui você pode documentar ou sobrescrever endpoints manualmente se desejar.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  security: []
