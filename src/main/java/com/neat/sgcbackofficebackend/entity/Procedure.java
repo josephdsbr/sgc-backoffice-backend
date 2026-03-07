@@ -10,7 +10,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -21,7 +20,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "procedures")
-@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -60,4 +58,12 @@ public class Procedure {
     void preUpdate() {
         this.updatedAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public List<Plan> getPlans() { return plans; }
+    public String getCode() { return code; }
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }

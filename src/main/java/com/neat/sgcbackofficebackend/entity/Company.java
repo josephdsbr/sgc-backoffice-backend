@@ -11,7 +11,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -20,7 +19,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "company")
-@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -78,4 +76,18 @@ public class Company {
     void preUpdate() {
         this.updatedAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public CompanyType getCompanyType() { return companyType; }
+    public String getTaxId() { return taxId; }
+    public String getLegalName() { return legalName; }
+    public String getTradeName() { return tradeName; }
+    public String getEmail() { return email; }
+    public String getWebsite() { return website; }
+    public String getPrimaryPhone() { return primaryPhone; }
+    public String getSecondaryPhone() { return secondaryPhone; }
+    public Boolean getActive() { return active; }
+    public Address getAddress() { return address; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }

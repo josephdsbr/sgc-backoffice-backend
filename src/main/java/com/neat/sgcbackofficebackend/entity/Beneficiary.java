@@ -13,7 +13,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -23,7 +22,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "beneficiaries")
-@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -94,4 +92,22 @@ public class Beneficiary {
     void preUpdate() {
         this.updatedAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public Plan getPlan() { return plan; }
+    public Boolean getActive() { return active; }
+    public String getCardNumber() { return cardNumber; }
+    public LocalDate getCardValidityDate() { return cardValidityDate; }
+    public Address getAddress() { return address; }
+    public String getHomePhone() { return homePhone; }
+    public String getMobilePhone() { return mobilePhone; }
+    public String getRg() { return rg; }
+    public String getCpf() { return cpf; }
+    public String getEmail() { return email; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public String getResponsibleName() { return responsibleName; }
+    public String getResponsibleCpf() { return responsibleCpf; }
+    public String getResponsibleRg() { return responsibleRg; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }

@@ -12,7 +12,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
@@ -20,7 +19,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-@Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -83,4 +81,12 @@ public class User {
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public UUID getId() { return id; }
+    public String getLogin() { return login; }
+    public String getEmail() { return email; }
+    public String getPasswordHash() { return passwordHash; }
+    public Company getCompany() { return company; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }

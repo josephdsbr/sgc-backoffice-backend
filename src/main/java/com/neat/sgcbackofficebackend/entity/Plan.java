@@ -12,7 +12,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -23,7 +22,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "plans")
-@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -64,4 +62,11 @@ public class Plan {
     void preUpdate() {
         this.updatedAt = Instant.now();
     }
+
+    public UUID getId() { return id; }
+    public String getName() { return name; }
+    public Boolean getActive() { return active; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public List<Procedure> getProcedures() { return procedures; }
 }

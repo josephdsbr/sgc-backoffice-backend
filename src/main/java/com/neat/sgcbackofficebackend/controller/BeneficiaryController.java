@@ -1,0 +1,40 @@
+package com.neat.sgcbackofficebackend.controller;
+
+import com.neat.sgcbackofficebackend.dto.BeneficiaryDTO;
+import com.neat.sgcbackofficebackend.service.BeneficiaryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/beneficiaries")
+@Tag(name = "Beneficiaries", description = "Consulta de beneficiários")
+public class BeneficiaryController {
+
+    private final BeneficiaryService beneficiaryService;
+
+    public BeneficiaryController(BeneficiaryService beneficiaryService) {
+        this.beneficiaryService = beneficiaryService;
+    }
+
+    @GetMapping
+    @Operation(summary = "Listar beneficiários", description = "Retorna lista paginada de beneficiários")
+    public ResponseEntity<Page<BeneficiaryDTO>> list(@PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(beneficiaryService.findAll(pageable));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Buscar por ID", description = "Retorna um beneficiário pelo identificador")
+    public ResponseEntity<BeneficiaryDTO> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(beneficiaryService.getById(id));
+    }
+}

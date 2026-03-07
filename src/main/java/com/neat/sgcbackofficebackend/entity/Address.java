@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
@@ -15,7 +14,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "address")
-@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -42,4 +40,12 @@ public class Address {
 
     @Column(name = "country", nullable = false, length = 100)
     private String country;
+
+    public UUID getId() { return id; }
+    public String getPostalCode() { return postalCode; }
+    public String getStreet() { return street; }
+    public String getNumber() { return number; }
+    public String getNeighborhood() { return neighborhood; }
+    public String getCity() { return city; }
+    public String getCountry() { return country; }
 }
