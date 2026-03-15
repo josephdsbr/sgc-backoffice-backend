@@ -1,6 +1,7 @@
 -- =============================================================================
 -- Seed de dados para ambiente LOCAL (executado apenas com profile 'local').
 -- Ordem: address -> company -> users -> plans -> procedures -> plan_procedures -> beneficiaries
+-- Versão V10 para rodar após V9 (rename tax_id -> cnpj).
 -- =============================================================================
 
 -- UUIDs fixos para referência entre tabelas
@@ -10,8 +11,8 @@ INSERT INTO address (id, postal_code, street, number, neighborhood, city, countr
 ('a0000001-0000-4000-8000-000000000002', '20040020', 'Rua do Ouvidor', '50', 'Centro', 'Rio de Janeiro', 'Brasil'),
 ('a0000001-0000-4000-8000-000000000003', '30130100', 'Av. Afonso Pena', '1500', 'Centro', 'Belo Horizonte', 'Brasil');
 
--- company (O=Operadora, P=Prestadora)
-INSERT INTO company (id, company_type, tax_id, legal_name, trade_name, email, website, primary_phone, secondary_phone, active, address_id) VALUES
+-- company (O=Operadora, P=Prestadora); cnpj 14 dígitos sem formatação
+INSERT INTO company (id, company_type, cnpj, legal_name, trade_name, email, website, primary_phone, secondary_phone, active, address_id) VALUES
 ('b0000001-0000-4000-8000-000000000001', 'O', '12345678000195', 'Operadora Saúde S.A.', 'Operadora Saúde', 'contato@operadorasaude.com.br', 'https://www.operadorasaude.com.br', '1133334444', '11987654321', true, 'a0000001-0000-4000-8000-000000000001'),
 ('b0000001-0000-4000-8000-000000000002', 'P', '98765432000111', 'Clínica Médica Ltda', 'Clínica Médica', 'contato@clinicamedica.com.br', 'https://www.clinicamedica.com.br', '2133335555', null, true, 'a0000001-0000-4000-8000-000000000002');
 

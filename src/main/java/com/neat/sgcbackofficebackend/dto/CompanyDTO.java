@@ -8,7 +8,7 @@ import java.util.UUID;
 public record CompanyDTO(
         UUID id,
         CompanyType companyType,
-        String taxId,
+        String cnpj,
         String legalName,
         String tradeName,
         String email,

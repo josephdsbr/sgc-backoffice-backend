@@ -3,8 +3,9 @@ spring:
     name: sgc-backoffice-backend
 
   # PostgreSQL (compatível com docker-compose)
+  # Com Colima, use o IP da VM: DB_HOST=192.168.64.2 (veja colima status)
   datasource:
-    url: jdbc:postgresql://localhost:5432/sgc_backoffice
+    url: jdbc:postgresql://${DB_HOST:192.168.64.2}:${DB_PORT:5432}/sgc_backoffice
     username: sgc_user
     password: sgc_secret
     driver-class-name: org.postgresql.Driver

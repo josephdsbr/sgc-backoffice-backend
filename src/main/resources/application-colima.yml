@@ -1,0 +1,5 @@
+# Profile para uso com Colima: aponta o banco para o IP da VM (port forwarding para localhost pode falhar).
+# O IP pode mudar após colima start; confira com: colima status
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:192.168.64.2}:${DB_PORT:5432}/sgc_backoffice

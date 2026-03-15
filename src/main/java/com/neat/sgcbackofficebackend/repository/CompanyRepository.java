@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface CompanyRepository extends JpaRepository<Company, UUID> {
 
-    Optional<Company> findByTaxId(String taxId);
+    Optional<Company> findByCnpj(String cnpj);
 
     List<Company> findByActiveTrue();
 

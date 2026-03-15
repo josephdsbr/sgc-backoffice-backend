@@ -25,7 +25,7 @@ erDiagram
     company {
         uuid id PK
         varchar company_type
-        varchar tax_id
+        varchar cnpj
         varchar legal_name
         varchar trade_name
         varchar email

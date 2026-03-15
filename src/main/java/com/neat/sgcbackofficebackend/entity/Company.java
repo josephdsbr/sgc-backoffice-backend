@@ -31,8 +31,8 @@ public class Company {
     @Column(name = "company_type", nullable = false, length = 1)
     private CompanyType companyType;
 
-    @Column(name = "tax_id", nullable = false, unique = true, length = 14)
-    private String taxId;
+    @Column(name = "cnpj", nullable = false, unique = true, length = 14)
+    private String cnpj;
 
     @Column(name = "legal_name", nullable = false, length = 255)
     private String legalName;
@@ -79,7 +79,7 @@ public class Company {
 
     public UUID getId() { return id; }
     public CompanyType getCompanyType() { return companyType; }
-    public String getTaxId() { return taxId; }
+    public String getCnpj() { return cnpj; }
     public String getLegalName() { return legalName; }
     public String getTradeName() { return tradeName; }
     public String getEmail() { return email; }

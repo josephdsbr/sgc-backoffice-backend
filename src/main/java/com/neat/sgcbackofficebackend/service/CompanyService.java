@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.AddressDTO;
+import com.neat.sgcbackofficebackend.dto.CompanyByCnpjDTO;
 import com.neat.sgcbackofficebackend.dto.CompanyDTO;
 import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Company;
@@ -33,11 +34,27 @@ public class CompanyService {
                 .orElseThrow(() -> new ResourceNotFoundException("Company", id));
     }
 
+    @Transactional(readOnly = true)
+    public CompanyByCnpjDTO getByCnpj(String cnpj) {
+        return companyRepository.findByCnpj(cnpj)
+                .map(this::toByCnpjDTO)
+                .orElseThrow(() -> new ResourceNotFoundException("Company", cnpj));
+    }
+
+    private CompanyByCnpjDTO toByCnpjDTO(Company e) {
+        return new CompanyByCnpjDTO(
+                e.getId(),
+                e.getCompanyType(),
+                e.getLegalName(),
+                e.getActive()
+        );
+    }
+
     private CompanyDTO toDTO(Company e) {
         return new CompanyDTO(
                 e.getId(),
                 e.getCompanyType(),
-                e.getTaxId(),
+                e.getCnpj(),
                 e.getLegalName(),
                 e.getTradeName(),
                 e.getEmail(),

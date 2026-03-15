@@ -1,8 +1,10 @@
 package com.neat.sgcbackofficebackend.controller;
 
+import com.neat.sgcbackofficebackend.dto.CompanyByCnpjDTO;
 import com.neat.sgcbackofficebackend.dto.CompanyDTO;
 import com.neat.sgcbackofficebackend.service.CompanyService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +32,13 @@ public class CompanyController {
     @Operation(summary = "Listar empresas", description = "Retorna lista paginada de empresas")
     public ResponseEntity<Page<CompanyDTO>> list(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(companyService.findAll(pageable));
+    }
+
+    @GetMapping("/cnpj/{cnpj}")
+    @Operation(summary = "Buscar por CNPJ", description = "Retorna id, tipo, razão social e ativo da empresa pelo CNPJ (14 dígitos)")
+    public ResponseEntity<CompanyByCnpjDTO> getByCnpj(
+            @Parameter(description = "CNPJ sem formatação (14 dígitos)") @PathVariable String cnpj) {
+        return ResponseEntity.ok(companyService.getByCnpj(cnpj));
     }
 
     @GetMapping("/{id}")

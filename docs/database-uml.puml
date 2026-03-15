@@ -20,7 +20,7 @@ entity "company" as company {
   * id : UUID <<PK>>
   --
   company_type : VARCHAR(1)
-  tax_id : VARCHAR(14)
+  cnpj : VARCHAR(14)
   legal_name : VARCHAR(255)
   trade_name : VARCHAR(255)
   email : VARCHAR(255)

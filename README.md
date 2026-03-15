@@ -19,12 +19,16 @@
    mvn spring-boot:run
    ```
 
-A aplicação usa o banco `sgc_backoffice` em `127.0.0.1:5433` (credenciais em `application.yml`). A porta 5433 evita conflito com um PostgreSQL instalado na máquina (que costuma usar 5432).
+A aplicação usa o banco `sgc_backoffice` em `localhost:5432` (credenciais em `application.yml`). Se você já tiver um PostgreSQL na máquina usando a 5432, altere no `docker-compose.yaml` o mapeamento para `"5433:5432"` e em `application.yml` a URL para `jdbc:postgresql://localhost:5433/sgc_backoffice`.
 
 ## Docker Compose
 
-- **postgres**: PostgreSQL 16 exposto em **5433** no host (127.0.0.1:5433 → 5432 no container)  
+- **postgres**: PostgreSQL 16 exposto em **5432** no host  
   - DB: `sgc_backoffice`, user: `sgc_user`, password: `sgc_secret`
+  - Se der *connection refused*, confira se o container está no ar: `docker compose ps` e, se precisar, `docker compose up -d`
+  - **Colima:** o port forwarding para `localhost` pode falhar. Use o profile `colima` para conectar pelo IP da VM:
+    `mvn spring-boot:run -Dspring-boot.run.profiles=colima`  
+    (o IP padrão é 192.168.64.2; se mudar, confira com `colima status` e use `DB_HOST=<ip>`)
 
 ## Comandos Maven
 
