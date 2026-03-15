@@ -10,6 +10,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByLogin(String login);
 
+    Optional<User> findByLoginAndCompany_Id(String login, UUID companyId);
+
     Optional<User> findByEmail(String email);
 
     boolean existsByLogin(String login);

@@ -1,0 +1,36 @@
+package com.neat.sgcbackofficebackend.controller;
+
+import com.neat.sgcbackofficebackend.dto.LoginRequest;
+import com.neat.sgcbackofficebackend.dto.LoginResponse;
+import com.neat.sgcbackofficebackend.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+@Tag(name = "Auth", description = "Autenticação")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Login", description = "Autentica com companyId, login e senha; retorna JWT expirável")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        LoginResponse response = authService.login(
+                request.companyId(),
+                request.login(),
+                request.password()
+        );
+        return ResponseEntity.ok(response);
+    }
+}
