@@ -2,6 +2,7 @@ package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
 import com.neat.sgcbackofficebackend.entity.User;
+import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,10 +33,12 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
+        UserRole role = user.getRole() != null ? user.getRole() : UserRole.PROVIDER;
         JwtService.TokenResult result = jwtService.generateToken(
                 user.getId(),
                 user.getLogin(),
-                user.getCompany().getId()
+                user.getCompany().getId(),
+                role
         );
 
         return new LoginResponse(

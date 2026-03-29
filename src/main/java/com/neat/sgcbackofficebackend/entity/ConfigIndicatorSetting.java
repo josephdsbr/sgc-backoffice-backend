@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -32,6 +34,7 @@ public class ConfigIndicatorSetting {
     @Column(name = "indicator", nullable = false, unique = true, length = 120)
     private ConfigIndicator indicator;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "value_code", nullable = false, length = 1)
     private ConfigIndicatorAction valueCode;
 

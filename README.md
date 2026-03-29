@@ -36,6 +36,18 @@ A aplicação usa o banco `sgc_backoffice` em `localhost:5432` (credenciais em `
 - **OpenAPI JSON:** http://localhost:8080/v3/api-docs  
 Use o botão **Authorize** na Swagger UI para informar um JWT (Bearer) após fazer login em `POST /api/auth/login`.
 
+### Autenticação e papéis
+
+- Todas as rotas em `/api/**` exceto `POST /api/auth/login`, `GET /api/companies/cnpj/{cnpj}` e a documentação Swagger exigem header `Authorization: Bearer <token>`.
+- O JWT inclui o claim `role`: **`PROVIDER`** (rede credenciada — solicita/inicia/finaliza atendimento) ou **`OPERATOR`** (operadora — aprovação/glosa).
+- A coluna `users.role` define o papel no login; o padrão da migração é `PROVIDER`. Para testar fluxos de operadora, atualize um usuário para `OPERATOR` no banco.
+
+### Fluxo de atendimento (resumo)
+
+- **Profissionais da empresa:** `GET /api/professionals?companyId=<uuid>`
+- **Atendimentos:** `POST /api/attendances`, `GET /api/attendances`, `GET /api/attendances/{id}`, transições `approve-start`, `gloss-start`, `start`, `finish`, `confirm-final`, `gloss-final`, upload `POST /api/attendances/{id}/photos`
+- **Motivos de glosa:** `GET /api/gloss-reasons?stage=START|FINAL`
+
 ## Comandos Maven
 
 - Rodar a aplicação: `mvn spring-boot:run`

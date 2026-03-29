@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.config.JwtProperties;
+import com.neat.sgcbackofficebackend.entity.UserRole;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
@@ -30,12 +31,13 @@ class JwtServiceTest {
         UUID userId = UUID.randomUUID();
         UUID companyId = UUID.randomUUID();
 
-        JwtService.TokenResult result = jwtService.generateToken(userId, "user-login", companyId);
+        JwtService.TokenResult result = jwtService.generateToken(userId, "user-login", companyId, UserRole.PROVIDER);
 
         Claims claims = jwtService.parseClaims(result.token());
         assertThat(claims.getSubject()).isEqualTo(userId.toString());
         assertThat(claims.get("login", String.class)).isEqualTo("user-login");
         assertThat(claims.get("companyId", String.class)).isEqualTo(companyId.toString());
+        assertThat(claims.get("role", String.class)).isEqualTo("PROVIDER");
 
         Date exp = claims.getExpiration();
         assertThat(exp.toInstant()).isAfter(Instant.now().minusSeconds(5));

@@ -4,3 +4,6 @@
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/seed
+    # Seeds (ex.: V10, V14, V20) não podem repetir o mesmo número de versão que db/migration.
+    # se versões maiores já tiverem sido aplicadas antes dos seeds existirem no classpath.
+    out-of-order: true

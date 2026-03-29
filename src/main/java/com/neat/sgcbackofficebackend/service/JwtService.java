@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.config.JwtProperties;
+import com.neat.sgcbackofficebackend.entity.UserRole;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -24,9 +25,9 @@ public class JwtService {
     }
 
     /**
-     * Gera um JWT com subject = userId, claims login e companyId; expira em expirationMinutes.
+     * Gera um JWT com subject = userId, claims login, companyId e role; expira em expirationMinutes.
      */
-    public TokenResult generateToken(UUID userId, String login, UUID companyId) {
+    public TokenResult generateToken(UUID userId, String login, UUID companyId, UserRole role) {
         int minutes = jwtProperties.getExpirationMinutes();
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(minutes * 60L);
@@ -35,6 +36,7 @@ public class JwtService {
                 .subject(userId.toString())
                 .claim("login", login)
                 .claim("companyId", companyId.toString())
+                .claim("role", role != null ? role.name() : UserRole.PROVIDER.name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(key)

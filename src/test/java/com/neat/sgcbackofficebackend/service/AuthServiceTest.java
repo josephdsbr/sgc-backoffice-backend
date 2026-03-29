@@ -3,6 +3,7 @@ package com.neat.sgcbackofficebackend.service;
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
 import com.neat.sgcbackofficebackend.entity.Company;
 import com.neat.sgcbackofficebackend.entity.User;
+import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,10 +81,11 @@ class AuthServiceTest {
         when(user.getLogin()).thenReturn("user");
         when(user.getPasswordHash()).thenReturn("stored-hash");
         when(user.getCompany()).thenReturn(company);
+        when(user.getRole()).thenReturn(UserRole.PROVIDER);
 
         when(userRepository.findByLoginAndCompany_Id("user", companyId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("secret", "stored-hash")).thenReturn(true);
-        when(jwtService.generateToken(userId, "user", companyId))
+        when(jwtService.generateToken(userId, "user", companyId, UserRole.PROVIDER))
                 .thenReturn(new JwtService.TokenResult("jwt-token-value", expiresAt));
 
         LoginResponse response = authService.login(companyId, "user", "secret");
@@ -91,6 +93,6 @@ class AuthServiceTest {
         assertThat(response.token()).isEqualTo("jwt-token-value");
         assertThat(response.type()).isEqualTo("Bearer");
         assertThat(response.expiresAt()).isEqualTo(expiresAt);
-        verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId));
+        verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER));
     }
 }

@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>25</java.version>
+        <lombok.version>1.18.36</lombok.version>
     </properties>
 
     <dependencies>
@@ -118,7 +119,7 @@
                     </dependency>
                 </dependencies>
                 <configuration>
-                    <url>jdbc:postgresql://192.168.64.2:5432/sgc_backoffice</url>
+                    <url>jdbc:postgresql://127.0.0.1:5432/sgc_backoffice</url>
                     <user>sgc_user</user>
                     <password>sgc_secret</password>
                     <locations>

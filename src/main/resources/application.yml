@@ -2,6 +2,11 @@ spring:
   application:
     name: sgc-backoffice-backend
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
   # PostgreSQL (compatível com docker-compose)
   # Com Colima, use o IP da VM: DB_HOST=192.168.64.2 (veja colima status)
   datasource:
