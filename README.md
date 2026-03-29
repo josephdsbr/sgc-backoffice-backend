@@ -39,6 +39,7 @@ Use o botão **Authorize** na Swagger UI para informar um JWT (Bearer) após faz
 ### Autenticação e papéis
 
 - Todas as rotas em `/api/**` exceto `POST /api/auth/login`, `GET /api/companies/cnpj/{cnpj}` e a documentação Swagger exigem header `Authorization: Bearer <token>`.
+- Com o profile **`local`**, o backend habilita **CORS** para origens `http://localhost:*` e `http://127.0.0.1:*` (útil para o front em outra porta). Sem o profile `local`, não há configuração CORS explícita.
 - O JWT inclui o claim `role`: **`PROVIDER`** (rede credenciada — solicita/inicia/finaliza atendimento) ou **`OPERATOR`** (operadora — aprovação/glosa).
 - A coluna `users.role` define o papel no login; o padrão da migração é `PROVIDER`. Para testar fluxos de operadora, atualize um usuário para `OPERATOR` no banco.
 
