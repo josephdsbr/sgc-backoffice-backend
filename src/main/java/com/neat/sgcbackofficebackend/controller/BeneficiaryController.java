@@ -1,8 +1,10 @@
 package com.neat.sgcbackofficebackend.controller;
 
 import com.neat.sgcbackofficebackend.dto.BeneficiaryDTO;
+import com.neat.sgcbackofficebackend.dto.BeneficiaryWithInjunctionsDTO;
 import com.neat.sgcbackofficebackend.service.BeneficiaryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +32,13 @@ public class BeneficiaryController {
     @Operation(summary = "Listar beneficiários", description = "Retorna lista paginada de beneficiários")
     public ResponseEntity<Page<BeneficiaryDTO>> list(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(beneficiaryService.findAll(pageable));
+    }
+
+    @GetMapping("/card/{cardNumber}")
+    @Operation(summary = "Buscar por número da carteira", description = "Retorna dados do beneficiário e das liminares, se existirem")
+    public ResponseEntity<BeneficiaryWithInjunctionsDTO> getByCardNumber(
+            @Parameter(description = "Número da carteirinha do beneficiário") @PathVariable String cardNumber) {
+        return ResponseEntity.ok(beneficiaryService.getByCardNumber(cardNumber));
     }
 
     @GetMapping("/{id}")

@@ -30,6 +30,12 @@ A aplicação usa o banco `sgc_backoffice` em `localhost:5432` (credenciais em `
     `mvn spring-boot:run -Dspring-boot.run.profiles=colima`  
     (o IP padrão é 192.168.64.2; se mudar, confira com `colima status` e use `DB_HOST=<ip>`)
 
+## API / Swagger
+
+- **Swagger UI:** http://localhost:8080/swagger-ui.html
+- **OpenAPI JSON:** http://localhost:8080/v3/api-docs  
+Use o botão **Authorize** na Swagger UI para informar um JWT (Bearer) após fazer login em `POST /api/auth/login`.
+
 ## Comandos Maven
 
 - Rodar a aplicação: `mvn spring-boot:run`

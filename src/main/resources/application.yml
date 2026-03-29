@@ -29,9 +29,14 @@ spring:
 springdoc:
   api-docs:
     path: /v3/api-docs
+    enabled: true
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
+    display-request-duration: true
+    operationsSorter: method
+    tagsSorter: alpha
+  show-actuator: false
 
 # JWT (use secret longo em produção; ex.: openssl rand -base64 64)
 app:

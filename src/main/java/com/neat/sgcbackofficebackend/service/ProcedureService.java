@@ -37,6 +37,8 @@ public class ProcedureService {
                 e.getCode(),
                 e.getName(),
                 e.getDescription(),
+                e.getExpectedApplicationMinutes(),
+                e.getValue(),
                 e.getCreatedAt(),
                 e.getUpdatedAt()
         );

@@ -2,23 +2,30 @@ package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.AddressDTO;
 import com.neat.sgcbackofficebackend.dto.BeneficiaryDTO;
+import com.neat.sgcbackofficebackend.dto.BeneficiaryWithInjunctionsDTO;
+import com.neat.sgcbackofficebackend.dto.InjunctionSummaryDTO;
 import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
+import com.neat.sgcbackofficebackend.entity.Injunction;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
+import com.neat.sgcbackofficebackend.repository.InjunctionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
 public class BeneficiaryService {
 
     private final BeneficiaryRepository beneficiaryRepository;
+    private final InjunctionRepository injunctionRepository;
 
-    public BeneficiaryService(BeneficiaryRepository beneficiaryRepository) {
+    public BeneficiaryService(BeneficiaryRepository beneficiaryRepository, InjunctionRepository injunctionRepository) {
         this.beneficiaryRepository = beneficiaryRepository;
+        this.injunctionRepository = injunctionRepository;
     }
 
     @Transactional(readOnly = true)
@@ -31,6 +38,35 @@ public class BeneficiaryService {
         return beneficiaryRepository.findById(id)
                 .map(this::toDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Beneficiary", id));
+    }
+
+    @Transactional(readOnly = true)
+    public BeneficiaryWithInjunctionsDTO getByCardNumber(String cardNumber) {
+        Beneficiary beneficiary = beneficiaryRepository.findFirstByCardNumber(cardNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Beneficiary", cardNumber));
+        List<Injunction> injunctions = injunctionRepository.findByBeneficiary_Id(beneficiary.getId());
+        return new BeneficiaryWithInjunctionsDTO(
+                toDTO(beneficiary),
+                injunctions.stream().map(this::toInjunctionSummaryDTO).toList()
+        );
+    }
+
+    private InjunctionSummaryDTO toInjunctionSummaryDTO(Injunction e) {
+        return new InjunctionSummaryDTO(
+                e.getId(),
+                e.getInjunctionNumber(),
+                e.getEmissionDate(),
+                e.getActive(),
+                e.getProfessional().getName(),
+                e.getProcedure().getId(),
+                e.getProcedure().getCode(),
+                e.getProcedure().getName(),
+                e.getInjunctionText(),
+                e.getSessionQuantity(),
+                e.getFrequencyDetermined(),
+                e.getCreatedAt(),
+                e.getUpdatedAt()
+        );
     }
 
     private BeneficiaryDTO toDTO(Beneficiary e) {

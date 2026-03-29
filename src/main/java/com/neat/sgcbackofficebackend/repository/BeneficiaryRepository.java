@@ -15,5 +15,7 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, UUID> 
 
     List<Beneficiary> findByCardNumber(String cardNumber);
 
+    java.util.Optional<Beneficiary> findFirstByCardNumber(String cardNumber);
+
     List<Beneficiary> findByPlan_Id(UUID planId);
 }

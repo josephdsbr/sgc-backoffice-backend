@@ -1,0 +1,34 @@
+# Sobrescreve defaults do app para testes de integração futuros (ex.: @DataJpaTest).
+# Testes unitários puros não carregam o contexto Spring e não usam este arquivo.
+spring:
+  application:
+    name: sgc-backoffice-backend-test
+
+  datasource:
+    url: jdbc:h2:mem:sgc_backoffice_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  jwt:
+    secret: test-secret-min-256-bits-for-hs256-please-change-in-production-tests-only
+    expiration-minutes: 60
