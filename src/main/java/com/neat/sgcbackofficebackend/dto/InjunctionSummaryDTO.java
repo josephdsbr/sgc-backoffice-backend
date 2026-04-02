@@ -9,6 +9,7 @@ public record InjunctionSummaryDTO(
         String injunctionNumber,
         LocalDate emissionDate,
         Boolean active,
+        UUID professionalId,
         String professionalName,
         UUID procedureId,
         String procedureCode,

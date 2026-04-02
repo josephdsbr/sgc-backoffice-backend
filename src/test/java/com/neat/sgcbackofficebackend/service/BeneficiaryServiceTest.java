@@ -76,6 +76,8 @@ class BeneficiaryServiceTest {
         Instant updated = Instant.parse("2026-03-02T10:00:00Z");
 
         Professional professional = mock(Professional.class);
+        UUID professionalId = UUID.randomUUID();
+        when(professional.getId()).thenReturn(professionalId);
         when(professional.getName()).thenReturn("Dr. Silva");
 
         Procedure procedure = mock(Procedure.class);
@@ -104,6 +106,7 @@ class BeneficiaryServiceTest {
         assertThat(result.injunctions()).hasSize(1);
         InjunctionSummaryDTO summary = result.injunctions().getFirst();
         assertThat(summary.id()).isEqualTo(injId);
+        assertThat(summary.professionalId()).isEqualTo(professionalId);
         assertThat(summary.professionalName()).isEqualTo("Dr. Silva");
         assertThat(summary.procedureId()).isEqualTo(procId);
         assertThat(summary.procedureCode()).isEqualTo("PROC-1");

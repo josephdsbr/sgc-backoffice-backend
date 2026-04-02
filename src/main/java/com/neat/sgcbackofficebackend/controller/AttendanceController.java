@@ -79,7 +79,8 @@ public class AttendanceController {
     }
 
     @PostMapping("/{id}/approve-start")
-    @PreAuthorize("hasRole('OPERATOR')")
+//    @PreAuthorize("hasRole('OPERATOR')")
+    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
     @Operation(summary = "Aprovar início do atendimento")
     public ResponseEntity<AttendanceDTO> approveStart(@PathVariable UUID id) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();

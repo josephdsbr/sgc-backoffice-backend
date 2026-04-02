@@ -1,1 +1,0 @@
-ALTER TABLE company ALTER COLUMN company_type TYPE VARCHAR(1);

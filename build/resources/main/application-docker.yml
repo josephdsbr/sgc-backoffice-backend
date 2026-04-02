@@ -1,4 +1,0 @@
-# Perfil para quando a aplicação roda dentro do Docker Compose (mesma rede que o postgres)
-spring:
-  datasource:
-    url: jdbc:postgresql://postgres:5432/sgc_backoffice

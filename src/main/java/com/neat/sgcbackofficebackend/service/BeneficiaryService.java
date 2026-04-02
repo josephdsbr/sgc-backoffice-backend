@@ -57,6 +57,7 @@ public class BeneficiaryService {
                 e.getInjunctionNumber(),
                 e.getEmissionDate(),
                 e.getActive(),
+                e.getProfessional().getId(),
                 e.getProfessional().getName(),
                 e.getProcedure().getId(),
                 e.getProcedure().getCode(),
