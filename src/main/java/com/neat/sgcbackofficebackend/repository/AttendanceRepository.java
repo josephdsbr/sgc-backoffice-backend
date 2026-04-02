@@ -6,11 +6,20 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
 
     boolean existsByProfessionalIdAndStatus(UUID professionalId, AttendanceStatus status);
+
+    boolean existsByBeneficiary_IdAndStatus(UUID beneficiaryId, AttendanceStatus status);
+
+    Optional<Attendance> findFirstByProfessional_IdAndStatusOrderByStartedAtDesc(
+            UUID professionalId, AttendanceStatus status);
+
+    Optional<Attendance> findFirstByBeneficiary_IdAndStatusOrderByStartedAtDesc(
+            UUID beneficiaryId, AttendanceStatus status);
 
     Page<Attendance> findByCompany_Id(UUID companyId, Pageable pageable);
 

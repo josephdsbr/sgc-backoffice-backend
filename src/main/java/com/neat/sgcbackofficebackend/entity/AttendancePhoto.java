@@ -47,6 +47,10 @@ public class AttendancePhoto {
     @Column(name = "longitude")
     private Double longitude;
 
+    /** IP do cliente no upload (X-Forwarded-For ou remoteAddr). */
+    @Column(name = "ip_address", length = 45)
+    private String ipAddress;
+
     @Column(name = "content_type", nullable = false, length = 100)
     private String contentType;
 
@@ -81,6 +85,8 @@ public class AttendancePhoto {
     public void setLatitude(Double latitude) { this.latitude = latitude; }
     public Double getLongitude() { return longitude; }
     public void setLongitude(Double longitude) { this.longitude = longitude; }
+    public String getIpAddress() { return ipAddress; }
+    public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
     public String getContentType() { return contentType; }
     public void setContentType(String contentType) { this.contentType = contentType; }
     public String getFileName() { return fileName; }

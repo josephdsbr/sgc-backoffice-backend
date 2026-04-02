@@ -13,6 +13,7 @@ public record AttendancePhotoDTO(
         Instant capturedAt,
         Double latitude,
         Double longitude,
+        String ipAddress,
         String contentType,
         String fileName,
         Long fileSizeBytes

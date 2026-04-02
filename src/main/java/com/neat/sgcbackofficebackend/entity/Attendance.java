@@ -53,6 +53,9 @@ public class Attendance {
     @Column(name = "observation", columnDefinition = "TEXT")
     private String observation;
 
+    @Column(name = "has_companion", nullable = false)
+    private boolean hasCompanion = true;
+
     @Column(name = "requested_at", nullable = false)
     private Instant requestedAt;
 
@@ -131,6 +134,8 @@ public class Attendance {
     public void setLocationDescription(String locationDescription) { this.locationDescription = locationDescription; }
     public String getObservation() { return observation; }
     public void setObservation(String observation) { this.observation = observation; }
+    public boolean isHasCompanion() { return hasCompanion; }
+    public void setHasCompanion(boolean hasCompanion) { this.hasCompanion = hasCompanion; }
     public Instant getRequestedAt() { return requestedAt; }
     public void setRequestedAt(Instant requestedAt) { this.requestedAt = requestedAt; }
     public User getRequestedBy() { return requestedBy; }

@@ -2,7 +2,9 @@ package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.AttendanceDTO;
 import com.neat.sgcbackofficebackend.dto.AttendanceGeoEventDTO;
+import com.neat.sgcbackofficebackend.dto.AttendancePhotoContent;
 import com.neat.sgcbackofficebackend.dto.AttendancePhotoDTO;
+import com.neat.sgcbackofficebackend.dto.AttendanceValidationEventDTO;
 import com.neat.sgcbackofficebackend.dto.ConfirmFinalRequest;
 import com.neat.sgcbackofficebackend.dto.CreateAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.FinishAttendanceRequest;
@@ -15,25 +17,33 @@ import com.neat.sgcbackofficebackend.entity.AttendanceGlossReason;
 import com.neat.sgcbackofficebackend.entity.AttendanceGeoEvent;
 import com.neat.sgcbackofficebackend.entity.AttendancePhoto;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceValidationEvent;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.Company;
+import com.neat.sgcbackofficebackend.entity.ConfigIndicator;
+import com.neat.sgcbackofficebackend.entity.ConfigIndicatorAction;
+import com.neat.sgcbackofficebackend.entity.ConfigIndicatorSetting;
 import com.neat.sgcbackofficebackend.entity.GeoEventType;
 import com.neat.sgcbackofficebackend.entity.GlossReason;
 import com.neat.sgcbackofficebackend.entity.GlossScope;
 import com.neat.sgcbackofficebackend.entity.GlossStage;
 import com.neat.sgcbackofficebackend.entity.Injunction;
 import com.neat.sgcbackofficebackend.entity.OperatorFinalDecision;
+import com.neat.sgcbackofficebackend.entity.Procedure;
 import com.neat.sgcbackofficebackend.entity.PhotoMoment;
 import com.neat.sgcbackofficebackend.entity.PhotoSubject;
 import com.neat.sgcbackofficebackend.entity.Professional;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
+import com.neat.sgcbackofficebackend.entity.ValidationPhase;
 import com.neat.sgcbackofficebackend.repository.AttendanceGeoEventRepository;
 import com.neat.sgcbackofficebackend.repository.AttendanceGlossReasonRepository;
 import com.neat.sgcbackofficebackend.repository.AttendancePhotoRepository;
 import com.neat.sgcbackofficebackend.repository.AttendanceRepository;
+import com.neat.sgcbackofficebackend.repository.AttendanceValidationEventRepository;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
 import com.neat.sgcbackofficebackend.repository.CompanyRepository;
+import com.neat.sgcbackofficebackend.repository.ConfigIndicatorSettingRepository;
 import com.neat.sgcbackofficebackend.repository.GlossReasonRepository;
 import com.neat.sgcbackofficebackend.repository.InjunctionRepository;
 import com.neat.sgcbackofficebackend.repository.ProfessionalRepository;
@@ -42,14 +52,17 @@ import com.neat.sgcbackofficebackend.security.JwtPrincipal;
 import com.neat.sgcbackofficebackend.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -66,6 +79,8 @@ public class AttendanceService {
     private final GlossReasonRepository glossReasonRepository;
     private final AttendancePhotoRepository attendancePhotoRepository;
     private final GeoEnrichmentService geoEnrichmentService;
+    private final ConfigIndicatorSettingRepository configIndicatorSettingRepository;
+    private final AttendanceValidationEventRepository attendanceValidationEventRepository;
 
     public AttendanceService(
             AttendanceRepository attendanceRepository,
@@ -78,7 +93,9 @@ public class AttendanceService {
             AttendanceGlossReasonRepository attendanceGlossReasonRepository,
             GlossReasonRepository glossReasonRepository,
             AttendancePhotoRepository attendancePhotoRepository,
-            GeoEnrichmentService geoEnrichmentService
+            GeoEnrichmentService geoEnrichmentService,
+            ConfigIndicatorSettingRepository configIndicatorSettingRepository,
+            AttendanceValidationEventRepository attendanceValidationEventRepository
     ) {
         this.attendanceRepository = attendanceRepository;
         this.beneficiaryRepository = beneficiaryRepository;
@@ -91,17 +108,15 @@ public class AttendanceService {
         this.glossReasonRepository = glossReasonRepository;
         this.attendancePhotoRepository = attendancePhotoRepository;
         this.geoEnrichmentService = geoEnrichmentService;
+        this.configIndicatorSettingRepository = configIndicatorSettingRepository;
+        this.attendanceValidationEventRepository = attendanceValidationEventRepository;
     }
 
     @Transactional
     public AttendanceDTO create(CreateAttendanceRequest request, JwtPrincipal principal, String clientIp) {
         SecurityUtils.requireProvider();
         if (!principal.companyId().equals(request.companyId())) {
-            throw new org.springframework.security.access.AccessDeniedException("companyId does not match token");
-        }
-
-        if (attendanceRepository.existsByProfessionalIdAndStatus(request.professionalId(), AttendanceStatus.IN_PROGRESS)) {
-            throw new ProfessionalAlreadyInProgressException("Professional already has an attendance in progress");
+            throw new AccessDeniedException("companyId does not match token");
         }
 
         Beneficiary beneficiary = beneficiaryRepository.findById(request.beneficiaryId())
@@ -135,10 +150,13 @@ public class AttendanceService {
         a.setInjunction(injunction);
         a.setLocationDescription(request.locationDescription());
         a.setObservation(request.observation());
+        a.setHasCompanion(request.hasCompanion());
         a.setRequestedBy(requester);
         a.setRequestedAt(Instant.now());
 
         a = attendanceRepository.save(a);
+
+        applyConcurrentAttendanceRules(a, ValidationPhase.CREATE);
 
         persistGeoEvent(a, GeoEventType.REQUEST, request.geo(), clientIp);
 
@@ -153,28 +171,47 @@ public class AttendanceService {
         return toFullDto(a);
     }
 
+    /**
+     * Retorna bytes da foto e o content-type persistido. Garante que a foto pertence ao atendimento.
+     */
     @Transactional(readOnly = true)
-    public Page<AttendanceDTO> list(Pageable pageable, AttendanceStatus status, JwtPrincipal principal) {
+    public AttendancePhotoContent getPhotoContent(UUID attendanceId, UUID photoId, JwtPrincipal principal) {
+        Attendance a = attendanceRepository.findById(attendanceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Attendance", attendanceId));
+        assertCanAccess(a, principal);
+        AttendancePhoto photo = attendancePhotoRepository.findByIdAndAttendance_Id(photoId, attendanceId)
+                .orElseThrow(() -> new ResourceNotFoundException("AttendancePhoto", photoId));
+        return new AttendancePhotoContent(
+                photo.getData(),
+                photo.getContentType() != null ? photo.getContentType() : "application/octet-stream"
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AttendanceDTO> list(Pageable pageable, AttendanceStatus status, JwtPrincipal principal, UUID companyIdHeader) {
+        UUID companyId = requireCompanyScope(principal, companyIdHeader);
         Page<Attendance> page;
-        if (principal.role() == UserRole.OPERATOR) {
-            if (status != null) {
-                page = attendanceRepository.findByStatus(status, pageable);
-            } else {
-                page = attendanceRepository.findAll(pageable);
-            }
+        if (status != null) {
+            page = attendanceRepository.findByCompany_IdAndStatus(companyId, status, pageable);
         } else {
-            if (status != null) {
-                page = attendanceRepository.findByCompany_IdAndStatus(principal.companyId(), status, pageable);
-            } else {
-                page = attendanceRepository.findByCompany_Id(principal.companyId(), pageable);
-            }
+            page = attendanceRepository.findByCompany_Id(companyId, pageable);
         }
         return page.map(a -> toFullDto(a));
     }
 
+    private UUID requireCompanyScope(JwtPrincipal principal, UUID companyIdHeader) {
+        if (principal.companyId() != null) {
+            return principal.companyId();
+        }
+        if (companyIdHeader != null) {
+            return companyIdHeader;
+        }
+        throw new AccessDeniedException("companyId claim is required or X-Company-Id header must be provided");
+    }
+
     @Transactional
     public AttendanceDTO approveStart(UUID id, JwtPrincipal principal) {
-        SecurityUtils.requireOperator();
+//        SecurityUtils.requireOperator();
         Attendance a = loadAttendance(id);
         if (a.getStatus() != AttendanceStatus.REQUESTED) {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Only REQUESTED attendances can be approved");
@@ -225,9 +262,8 @@ public class AttendanceService {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Attendance must be START_APPROVED to start");
         }
 
-        if (attendanceRepository.existsByProfessionalIdAndStatus(a.getProfessional().getId(), AttendanceStatus.IN_PROGRESS)) {
-            throw new ProfessionalAlreadyInProgressException("Professional already has an attendance in progress");
-        }
+        applyConcurrentAttendanceRules(a, ValidationPhase.START);
+        assertStartPrerequisites(a, request);
 
         if (request.locationDescription() != null) {
             a.setLocationDescription(request.locationDescription());
@@ -253,20 +289,51 @@ public class AttendanceService {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Only IN_PROGRESS attendances can be finished");
         }
 
-        if (request.observation() != null) {
+        if (request != null && request.observation() != null) {
             a.setObservation(request.observation());
         }
+
+        Instant finishedAt = Instant.now();
+        a.setFinishedAt(finishedAt);
+
+        if (a.getStartedAt() != null && a.getInjunction() != null) {
+            Procedure proc = a.getInjunction().getProcedure();
+            Integer expectedMinutes = proc.getExpectedApplicationMinutes();
+            if (expectedMinutes != null && expectedMinutes > 0) {
+                long actualMinutes = Duration.between(a.getStartedAt(), finishedAt).toMinutes();
+                if (actualMinutes > expectedMinutes) {
+                    Optional<ConfigIndicatorSetting> overlapOpt = configIndicatorSettingRepository
+                            .findByIndicator(ConfigIndicator.TIME_OVERLAP)
+                            .filter(s -> Boolean.TRUE.equals(s.getActive()));
+                    if (overlapOpt.isPresent()) {
+                        ConfigIndicatorAction action = overlapOpt.get().getValueCode();
+                        if (action == ConfigIndicatorAction.INFORM || action == ConfigIndicatorAction.BLOCK) {
+                            String details = String.format(
+                                    "expectedApplicationMinutes=%d, actualMinutes=%d, procedureId=%s",
+                                    expectedMinutes, actualMinutes, proc.getId());
+                            persistValidationEvent(
+                                    a,
+                                    ValidationPhase.FINISH,
+                                    ConfigIndicator.TIME_OVERLAP,
+                                    action,
+                                    null,
+                                    details
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
         a.setStatus(AttendanceStatus.FINISHED_PENDING_REVIEW);
-        a.setFinishedAt(Instant.now());
         attendanceRepository.save(a);
 
-        persistGeoEvent(a, GeoEventType.FINISH, request.geo(), clientIp);
+        persistGeoEvent(a, GeoEventType.FINISH, request != null ? request.geo() : null, clientIp);
         return getById(id, principal);
     }
 
     @Transactional
     public AttendanceDTO confirmFinal(UUID id, ConfirmFinalRequest request, JwtPrincipal principal) {
-        SecurityUtils.requireOperator();
         Attendance a = loadAttendance(id);
         if (a.getStatus() != AttendanceStatus.FINISHED_PENDING_REVIEW) {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Only FINISHED_PENDING_REVIEW can be confirmed");
@@ -284,7 +351,6 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceDTO glossFinal(UUID id, GlossAttendanceRequest request, JwtPrincipal principal) {
-        SecurityUtils.requireOperator();
         Attendance a = loadAttendance(id);
         if (a.getStatus() != AttendanceStatus.FINISHED_PENDING_REVIEW) {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Only FINISHED_PENDING_REVIEW can receive final gloss");
@@ -319,7 +385,8 @@ public class AttendanceService {
             Double latitude,
             Double longitude,
             MultipartFile file,
-            JwtPrincipal principal
+            JwtPrincipal principal,
+            String clientIp
     ) throws IOException {
         SecurityUtils.requireProvider();
         Attendance a = loadAttendance(attendanceId);
@@ -336,6 +403,7 @@ public class AttendanceService {
         photo.setCapturedAt(Instant.now());
         photo.setLatitude(latitude);
         photo.setLongitude(longitude);
+        photo.setIpAddress(clientIp);
         photo.setContentType(file.getContentType() != null ? file.getContentType() : "application/octet-stream");
         photo.setFileName(file.getOriginalFilename());
         photo.setFileSizeBytes(file.getSize());
@@ -349,6 +417,7 @@ public class AttendanceService {
                 photo.getCapturedAt(),
                 photo.getLatitude(),
                 photo.getLongitude(),
+                photo.getIpAddress(),
                 photo.getContentType(),
                 photo.getFileName(),
                 photo.getFileSizeBytes()
@@ -365,7 +434,7 @@ public class AttendanceService {
             return;
         }
         if (!a.getCompany().getId().equals(principal.companyId())) {
-            throw new org.springframework.security.access.AccessDeniedException("Not allowed to access this attendance");
+            throw new AccessDeniedException("Not allowed to access this attendance");
         }
     }
 
@@ -387,6 +456,137 @@ public class AttendanceService {
             list.add(gr);
         }
         return list;
+    }
+
+    /**
+     * Antes de iniciar: fotos de biometria (momento START) e metadados de localização quando os indicadores
+     * estiverem ativos com {@code value_code = S} (SIM).
+     */
+    private void assertStartPrerequisites(Attendance a, StartAttendanceRequest request) {
+        if (isIndicatorYesRequired(ConfigIndicator.BENEFICIARY_BIOMETRY)) {
+            if (!attendancePhotoRepository.existsByAttendance_IdAndSubjectAndMoment(
+                    a.getId(), PhotoSubject.BENEFICIARY, PhotoMoment.START)) {
+                throw new AttendancePrerequisiteException(
+                        "É obrigatória a foto de biometria do beneficiário (início do atendimento).");
+            }
+        }
+        if (a.isHasCompanion() && isIndicatorYesRequired(ConfigIndicator.COMPANION_BIOMETRY)) {
+            if (!attendancePhotoRepository.existsByAttendance_IdAndSubjectAndMoment(
+                    a.getId(), PhotoSubject.COMPANION, PhotoMoment.START)) {
+                throw new AttendancePrerequisiteException(
+                        "É obrigatória a foto de biometria do acompanhante (início do atendimento).");
+            }
+        }
+        if (isIndicatorYesRequired(ConfigIndicator.PROFESSIONAL_BIOMETRY)) {
+            if (!attendancePhotoRepository.existsByAttendance_IdAndSubjectAndMoment(
+                    a.getId(), PhotoSubject.PROFESSIONAL, PhotoMoment.START)) {
+                throw new AttendancePrerequisiteException(
+                        "É obrigatória a foto de biometria do profissional (início do atendimento).");
+            }
+        }
+        if (isIndicatorYesRequired(ConfigIndicator.METADATA_INTEGRATION)) {
+            if (!hasLocationMetadata(a.getId(), request)) {
+                throw new AttendancePrerequisiteException(
+                        "São obrigatórios metadados de localização: envie geo (latitude/longitude) no início, "
+                                + "ou possua evento de geo com coordenadas do dispositivo, "
+                                + "ou foto de início com latitude e longitude.");
+            }
+        }
+    }
+
+    private boolean isIndicatorYesRequired(ConfigIndicator indicator) {
+        return configIndicatorSettingRepository.findByIndicator(indicator)
+                .filter(s -> Boolean.TRUE.equals(s.getActive()))
+                .map(ConfigIndicatorSetting::getValueCode)
+                .filter(code -> code == ConfigIndicatorAction.YES)
+                .isPresent();
+    }
+
+    private boolean hasLocationMetadata(UUID attendanceId, StartAttendanceRequest request) {
+        if (request != null && request.geo() != null
+                && request.geo().deviceLatitude() != null
+                && request.geo().deviceLongitude() != null) {
+            return true;
+        }
+        if (attendanceGeoEventRepository
+                .existsByAttendance_IdAndDeviceLatitudeIsNotNullAndDeviceLongitudeIsNotNull(attendanceId)) {
+            return true;
+        }
+        return attendancePhotoRepository
+                .existsByAttendance_IdAndMomentAndLatitudeIsNotNullAndLongitudeIsNotNull(attendanceId, PhotoMoment.START);
+    }
+
+    private void applyConcurrentAttendanceRules(Attendance attendance, ValidationPhase phase) {
+        UUID profId = attendance.getProfessional().getId();
+        UUID benId = attendance.getBeneficiary().getId();
+
+        if (attendanceRepository.existsByProfessionalIdAndStatus(profId, AttendanceStatus.IN_PROGRESS)) {
+            Optional<Attendance> other = attendanceRepository
+                    .findFirstByProfessional_IdAndStatusOrderByStartedAtDesc(profId, AttendanceStatus.IN_PROGRESS);
+            ConfigIndicatorAction action = resolveInformBlockAction(ConfigIndicator.PROFESSIONAL_IN_PROGRESS_CONFLICT);
+            String details = other.map(o -> "relatedAttendanceId=" + o.getId()).orElse(null);
+            AttendanceValidationEvent saved = persistValidationEvent(
+                    attendance,
+                    phase,
+                    ConfigIndicator.PROFESSIONAL_IN_PROGRESS_CONFLICT,
+                    action,
+                    other.orElse(null),
+                    details
+            );
+            if (action == ConfigIndicatorAction.BLOCK) {
+                throw new ProfessionalAlreadyInProgressException(
+                        "Professional already has an attendance in progress",
+                        saved.getId()
+                );
+            }
+        }
+
+        if (attendanceRepository.existsByBeneficiary_IdAndStatus(benId, AttendanceStatus.IN_PROGRESS)) {
+            Optional<Attendance> other = attendanceRepository
+                    .findFirstByBeneficiary_IdAndStatusOrderByStartedAtDesc(benId, AttendanceStatus.IN_PROGRESS);
+            ConfigIndicatorAction action = resolveInformBlockAction(ConfigIndicator.BENEFICIARY_IN_PROGRESS_CONFLICT);
+            String details = other.map(o -> "relatedAttendanceId=" + o.getId()).orElse(null);
+            AttendanceValidationEvent saved = persistValidationEvent(
+                    attendance,
+                    phase,
+                    ConfigIndicator.BENEFICIARY_IN_PROGRESS_CONFLICT,
+                    action,
+                    other.orElse(null),
+                    details
+            );
+            if (action == ConfigIndicatorAction.BLOCK) {
+                throw new BeneficiaryAlreadyInProgressException(
+                        "Beneficiary already has an attendance in progress",
+                        saved.getId()
+                );
+            }
+        }
+    }
+
+    private ConfigIndicatorAction resolveInformBlockAction(ConfigIndicator indicator) {
+        return configIndicatorSettingRepository.findByIndicator(indicator)
+                .filter(s -> Boolean.TRUE.equals(s.getActive()))
+                .map(ConfigIndicatorSetting::getValueCode)
+                .filter(code -> code == ConfigIndicatorAction.INFORM || code == ConfigIndicatorAction.BLOCK)
+                .orElse(ConfigIndicatorAction.BLOCK);
+    }
+
+    private AttendanceValidationEvent persistValidationEvent(
+            Attendance attendance,
+            ValidationPhase phase,
+            ConfigIndicator indicator,
+            ConfigIndicatorAction outcome,
+            Attendance relatedAttendance,
+            String details
+    ) {
+        AttendanceValidationEvent e = new AttendanceValidationEvent();
+        e.setAttendance(attendance);
+        e.setPhase(phase);
+        e.setIndicator(indicator);
+        e.setOutcome(outcome);
+        e.setRelatedAttendance(relatedAttendance);
+        e.setDetails(details);
+        return attendanceValidationEventRepository.save(e);
     }
 
     private void persistGeoEvent(Attendance attendance, GeoEventType type, GeoPayload geo, String clientIp) {
@@ -416,15 +616,26 @@ public class AttendanceService {
                 .map(l -> toGlossReasonDto(l.getGlossReason()))
                 .toList();
 
+        List<AttendanceValidationEvent> validationList =
+                attendanceValidationEventRepository.findByAttendance_IdOrderByOccurredAtAsc(a.getId());
+        List<AttendanceValidationEventDTO> validationDtos = validationList.stream().map(this::toValidationEventDto).toList();
+
+        List<AttendancePhotoDTO> photoDtos = attendancePhotoRepository.findPhotoMetadataByAttendanceId(a.getId());
+
         return new AttendanceDTO(
                 a.getId(),
                 a.getStatus(),
                 a.getBeneficiary().getId(),
+                resolveBeneficiaryName(a.getBeneficiary()),
+                a.getBeneficiary().getCardNumber(),
+                a.getBeneficiary().getCpf(),
                 a.getProfessional().getId(),
                 a.getCompany().getId(),
                 a.getInjunction() != null ? a.getInjunction().getId() : null,
+                a.getInjunction() != null ? a.getInjunction().getInjunctionText() : null,
                 a.getLocationDescription(),
                 a.getObservation(),
+                a.isHasCompanion(),
                 a.getRequestedAt(),
                 a.getRequestedBy() != null ? a.getRequestedBy().getId() : null,
                 a.getStartApprovedAt(),
@@ -437,9 +648,34 @@ public class AttendanceService {
                 geoDtos,
                 startGloss,
                 finalGloss,
+                validationDtos,
+                photoDtos,
                 a.getCreatedAt(),
                 a.getUpdatedAt()
         );
+    }
+
+    private AttendanceValidationEventDTO toValidationEventDto(AttendanceValidationEvent e) {
+        return new AttendanceValidationEventDTO(
+                e.getId(),
+                e.getPhase(),
+                e.getIndicator(),
+                e.getOutcome(),
+                e.getRelatedAttendance() != null ? e.getRelatedAttendance().getId() : null,
+                e.getDetails(),
+                e.getOccurredAt()
+        );
+    }
+
+    private String resolveBeneficiaryName(Beneficiary beneficiary) {
+        if (beneficiary.getResponsibleName() != null && !beneficiary.getResponsibleName().isBlank()) {
+            return beneficiary.getResponsibleName();
+        }
+        // Modelo atual não tem "name" no beneficiary; usa fallback estável para identificação na listagem.
+        if (beneficiary.getCardNumber() != null && !beneficiary.getCardNumber().isBlank()) {
+            return "Carteira " + beneficiary.getCardNumber();
+        }
+        return beneficiary.getCpf();
     }
 
     private AttendanceGeoEventDTO toGeoDto(AttendanceGeoEvent e) {

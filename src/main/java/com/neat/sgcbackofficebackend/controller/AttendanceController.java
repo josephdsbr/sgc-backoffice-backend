@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.controller;
 
 import com.neat.sgcbackofficebackend.dto.AttendanceDTO;
+import com.neat.sgcbackofficebackend.dto.AttendancePhotoContent;
 import com.neat.sgcbackofficebackend.dto.AttendancePhotoDTO;
 import com.neat.sgcbackofficebackend.dto.ConfirmFinalRequest;
 import com.neat.sgcbackofficebackend.dto.CreateAttendanceRequest;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -65,9 +67,10 @@ public class AttendanceController {
     @Operation(summary = "Listar atendimentos")
     public ResponseEntity<Page<AttendanceDTO>> list(
             @PageableDefault(size = 20) Pageable pageable,
-            @RequestParam(required = false) AttendanceStatus status) {
+            @RequestParam(required = false) AttendanceStatus status,
+            @RequestHeader(value = "X-Company-Id", required = false) UUID companyIdHeader) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();
-        return ResponseEntity.ok(attendanceService.list(pageable, status, principal));
+        return ResponseEntity.ok(attendanceService.list(pageable, status, principal, companyIdHeader));
     }
 
     @GetMapping("/{id}")
@@ -78,9 +81,24 @@ public class AttendanceController {
         return ResponseEntity.ok(attendanceService.getById(id, principal));
     }
 
+    @GetMapping("/{id}/photos/{photoId}")
+    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
+    @Operation(summary = "Download da imagem (corpo binário)")
+    public ResponseEntity<byte[]> getPhoto(@PathVariable UUID id, @PathVariable UUID photoId) {
+        JwtPrincipal principal = SecurityUtils.requireCurrentUser();
+        AttendancePhotoContent content = attendanceService.getPhotoContent(id, photoId, principal);
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        try {
+            mediaType = MediaType.parseMediaType(content.contentType());
+        } catch (IllegalArgumentException ignored) {
+            // mantém application/octet-stream
+        }
+        return ResponseEntity.ok().contentType(mediaType).body(content.data());
+    }
+
     @PostMapping("/{id}/approve-start")
 //    @PreAuthorize("hasRole('OPERATOR')")
-    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
+    @PreAuthorize("hasRole('PROVIDER')")
     @Operation(summary = "Aprovar início do atendimento")
     public ResponseEntity<AttendanceDTO> approveStart(@PathVariable UUID id) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();
@@ -122,7 +140,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/{id}/confirm-final")
-    @PreAuthorize("hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('PROVIDER')")
     @Operation(summary = "Confirmar análise final")
     public ResponseEntity<AttendanceDTO> confirmFinal(
             @PathVariable UUID id,
@@ -132,7 +150,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/{id}/gloss-final")
-    @PreAuthorize("hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('PROVIDER')")
     @Operation(summary = "Glosa financeira final")
     public ResponseEntity<AttendanceDTO> glossFinal(
             @PathVariable UUID id,
@@ -150,9 +168,11 @@ public class AttendanceController {
             @RequestParam PhotoMoment moment,
             @RequestParam(required = false) Double latitude,
             @RequestParam(required = false) Double longitude,
-            @RequestPart("file") MultipartFile file) throws IOException {
+            @RequestPart("file") MultipartFile file,
+            HttpServletRequest httpRequest) throws IOException {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(attendanceService.addPhoto(id, subject, moment, latitude, longitude, file, principal));
+                .body(attendanceService.addPhoto(
+                        id, subject, moment, latitude, longitude, file, principal, HttpClientIp.resolve(httpRequest)));
     }
 }

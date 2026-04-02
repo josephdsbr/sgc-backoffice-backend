@@ -2,7 +2,8 @@ package com.neat.sgcbackofficebackend.config;
 
 import com.neat.sgcbackofficebackend.service.InvalidAttendanceStatusException;
 import com.neat.sgcbackofficebackend.service.InvalidCredentialsException;
-import com.neat.sgcbackofficebackend.service.ProfessionalAlreadyInProgressException;
+import com.neat.sgcbackofficebackend.service.AttendanceConflictException;
+import com.neat.sgcbackofficebackend.service.AttendancePrerequisiteException;
 import com.neat.sgcbackofficebackend.service.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -50,10 +52,22 @@ public class RestExceptionHandler {
                 ));
     }
 
-    @ExceptionHandler(ProfessionalAlreadyInProgressException.class)
-    public ResponseEntity<Map<String, Object>> handleProfessionalBusy(ProfessionalAlreadyInProgressException ex, WebRequest request) {
+    @ExceptionHandler(AttendanceConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleAttendanceConflict(AttendanceConflictException ex, WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("message", ex.getMessage());
+        body.put("path", request.getDescription(false).replace("uri=", ""));
+        body.put("timestamp", Instant.now().toString());
+        if (ex.getValidationEventId() != null) {
+            body.put("validationEventId", ex.getValidationEventId().toString());
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(AttendancePrerequisiteException.class)
+    public ResponseEntity<Map<String, Object>> handleAttendancePrerequisite(AttendancePrerequisiteException ex, WebRequest request) {
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .body(Map.of(
                         "message", ex.getMessage(),
                         "path", request.getDescription(false).replace("uri=", ""),

@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface AttendanceGeoEventRepository extends JpaRepository<AttendanceGeoEvent, UUID> {
 
     List<AttendanceGeoEvent> findByAttendance_IdOrderByCapturedAtAsc(UUID attendanceId);
+
+    boolean existsByAttendance_IdAndDeviceLatitudeIsNotNullAndDeviceLongitudeIsNotNull(UUID attendanceId);
 }

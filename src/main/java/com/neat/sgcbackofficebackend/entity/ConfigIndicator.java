@@ -12,7 +12,9 @@ public enum ConfigIndicator {
     BENEFICIARY_BIOMETRY("Biometria Beneficiario", ConfigIndicatorType.YES_NO),
     COMPANION_BIOMETRY("Biometria Acompanhante", ConfigIndicatorType.YES_NO),
     PROFESSIONAL_BIOMETRY("Biometria Profissional", ConfigIndicatorType.YES_NO),
-    ENABLE_CARE_WITHOUT_INJUNCTION("Habilitar atendimento sem liminar", ConfigIndicatorType.YES_NO);
+    ENABLE_CARE_WITHOUT_INJUNCTION("Habilitar atendimento sem liminar", ConfigIndicatorType.YES_NO),
+    PROFESSIONAL_IN_PROGRESS_CONFLICT("Profissional com atendimento em andamento", ConfigIndicatorType.INFORM_BLOCK),
+    BENEFICIARY_IN_PROGRESS_CONFLICT("Beneficiário com atendimento em andamento", ConfigIndicatorType.INFORM_BLOCK);
 
     private final String description;
     private final ConfigIndicatorType type;
