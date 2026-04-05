@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
@@ -29,9 +30,15 @@ public class BeneficiaryController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar beneficiários", description = "Retorna lista paginada de beneficiários")
-    public ResponseEntity<Page<BeneficiaryDTO>> list(@PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(beneficiaryService.findAll(pageable));
+    @Operation(summary = "Listar beneficiários", description = "Lista paginada com filtros opcionais (AND). CPFs aceitam pontuação; apenas dígitos são usados na busca.")
+    public ResponseEntity<Page<BeneficiaryDTO>> list(
+            @PageableDefault(size = 20) Pageable pageable,
+            @Parameter(description = "CPF do beneficiário (com ou sem máscara)") @RequestParam(required = false) String cpf,
+            @Parameter(description = "Trecho do nome do responsável (case-insensitive)") @RequestParam(required = false) String nome,
+            @Parameter(description = "Situação: true = ativo, false = inativo no cadastro") @RequestParam(required = false) Boolean ativo,
+            @Parameter(description = "Trecho do número da carteira (case-insensitive)") @RequestParam(required = false) String carteira,
+            @Parameter(description = "CPF do responsável (com ou sem máscara)") @RequestParam(required = false) String responsibleCpf) {
+        return ResponseEntity.ok(beneficiaryService.findAll(pageable, cpf, nome, ativo, carteira, responsibleCpf));
     }
 
     @GetMapping("/card/{cardNumber}")

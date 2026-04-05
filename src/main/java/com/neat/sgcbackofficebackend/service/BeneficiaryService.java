@@ -8,9 +8,11 @@ import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.Injunction;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
+import com.neat.sgcbackofficebackend.repository.BeneficiarySpecifications;
 import com.neat.sgcbackofficebackend.repository.InjunctionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +31,32 @@ public class BeneficiaryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<BeneficiaryDTO> findAll(Pageable pageable) {
-        return beneficiaryRepository.findAll(pageable).map(this::toDTO);
+    public Page<BeneficiaryDTO> findAll(
+            Pageable pageable,
+            String cpf,
+            String nome,
+            Boolean ativo,
+            String carteira,
+            String responsibleCpf
+    ) {
+        String cpfDigits = digitsOnlyOrNull(cpf);
+        String responsibleCpfDigits = digitsOnlyOrNull(responsibleCpf);
+        Specification<Beneficiary> spec = BeneficiarySpecifications.withFilters(
+                cpfDigits,
+                nome,
+                ativo,
+                carteira,
+                responsibleCpfDigits
+        );
+        return beneficiaryRepository.findAll(spec, pageable).map(this::toDTO);
+    }
+
+    private static String digitsOnlyOrNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String digits = value.replaceAll("\\D", "");
+        return digits.isEmpty() ? null : digits;
     }
 
     @Transactional(readOnly = true)
