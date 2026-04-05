@@ -8,13 +8,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.UUID;
 
 @Entity
 @Table(name = "address")
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Address {
@@ -42,10 +40,17 @@ public class Address {
     private String country;
 
     public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
     public String getPostalCode() { return postalCode; }
+    public void setPostalCode(String postalCode) { this.postalCode = postalCode; }
     public String getStreet() { return street; }
+    public void setStreet(String street) { this.street = street; }
     public String getNumber() { return number; }
+    public void setNumber(String number) { this.number = number; }
     public String getNeighborhood() { return neighborhood; }
+    public void setNeighborhood(String neighborhood) { this.neighborhood = neighborhood; }
     public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
     public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
 }

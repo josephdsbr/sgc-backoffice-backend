@@ -1,5 +1,7 @@
 package com.neat.sgcbackofficebackend.service;
 
+import com.neat.sgcbackofficebackend.dto.CreateAddressRequest;
+import com.neat.sgcbackofficebackend.dto.CreateBeneficiaryRequest;
 import com.neat.sgcbackofficebackend.dto.InjunctionSummaryDTO;
 import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
@@ -7,13 +9,21 @@ import com.neat.sgcbackofficebackend.entity.Injunction;
 import com.neat.sgcbackofficebackend.entity.Plan;
 import com.neat.sgcbackofficebackend.entity.Procedure;
 import com.neat.sgcbackofficebackend.entity.Professional;
+import com.neat.sgcbackofficebackend.entity.UserRole;
+import com.neat.sgcbackofficebackend.repository.AddressRepository;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
 import com.neat.sgcbackofficebackend.repository.InjunctionRepository;
+import com.neat.sgcbackofficebackend.repository.PlanRepository;
+import com.neat.sgcbackofficebackend.security.JwtPrincipal;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -23,6 +33,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,11 +46,75 @@ class BeneficiaryServiceTest {
     @Mock
     private InjunctionRepository injunctionRepository;
 
+    @Mock
+    private PlanRepository planRepository;
+
+    @Mock
+    private AddressRepository addressRepository;
+
     private BeneficiaryService beneficiaryService;
+
+    @AfterEach
+    void clearSecurity() {
+        SecurityContextHolder.clearContext();
+    }
 
     @BeforeEach
     void setUp() {
-        beneficiaryService = new BeneficiaryService(beneficiaryRepository, injunctionRepository);
+        beneficiaryService = new BeneficiaryService(
+                beneficiaryRepository, injunctionRepository, planRepository, addressRepository);
+    }
+
+    @Test
+    void create_operator_savesAddressAndBeneficiary() {
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "op", null, UserRole.OPERATOR);
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                principal, null, List.of(new SimpleGrantedAuthority("ROLE_OPERATOR"))));
+
+        UUID planId = UUID.randomUUID();
+        Plan plan = mock(Plan.class);
+        when(plan.getId()).thenReturn(planId);
+        when(plan.getName()).thenReturn("Plano Ouro");
+        when(planRepository.findById(planId)).thenReturn(Optional.of(plan));
+        when(beneficiaryRepository.findByCpf("12345678901")).thenReturn(Optional.empty());
+
+        when(addressRepository.save(any(Address.class))).thenAnswer(inv -> {
+            Address a = inv.getArgument(0);
+            a.setId(UUID.randomUUID());
+            return a;
+        });
+
+        when(beneficiaryRepository.save(any(Beneficiary.class))).thenAnswer(inv -> {
+            Beneficiary b = inv.getArgument(0);
+            b.setId(UUID.randomUUID());
+            return b;
+        });
+
+        CreateAddressRequest addr = new CreateAddressRequest(
+                "01310100", "Av. Paulista", "1000", "Bela Vista", "São Paulo", "BR");
+        CreateBeneficiaryRequest req = new CreateBeneficiaryRequest(
+                planId,
+                true,
+                "CARD-NEW",
+                LocalDate.of(2028, 1, 1),
+                addr,
+                null,
+                "11999999999",
+                null,
+                "123.456.789-01",
+                "b@test.com",
+                LocalDate.of(2010, 5, 5),
+                "Maria Silva",
+                null,
+                null
+        );
+
+        var dto = beneficiaryService.create(req);
+
+        assertThat(dto.cpf()).isEqualTo("12345678901");
+        assertThat(dto.cardNumber()).isEqualTo("CARD-NEW");
+        assertThat(dto.planId()).isEqualTo(planId);
+        assertThat(dto.address().postalCode()).isEqualTo("01310100");
     }
 
     @Test
