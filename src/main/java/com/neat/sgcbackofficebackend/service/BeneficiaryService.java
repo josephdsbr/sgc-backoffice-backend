@@ -50,8 +50,6 @@ public class BeneficiaryService {
 
     @Transactional
     public BeneficiaryDTO create(CreateBeneficiaryRequest request) {
-        SecurityUtils.requireOperator();
-
         String cpfDigits = normalizeCpfRequired(request.cpf(), "CPF do beneficiário");
         if (beneficiaryRepository.findByCpf(cpfDigits).isPresent()) {
             throw new IllegalArgumentException("CPF já cadastrado");
