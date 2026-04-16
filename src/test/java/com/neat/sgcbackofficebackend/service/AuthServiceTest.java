@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
+import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Company;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
@@ -71,14 +72,32 @@ class AuthServiceTest {
     void login_success_returnsBearerTokenAndExpiresAt() {
         UUID companyId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        UUID addressId = UUID.randomUUID();
         Instant expiresAt = Instant.parse("2026-01-01T12:00:00Z");
+
+        Address address = org.mockito.Mockito.mock(Address.class);
+        when(address.getId()).thenReturn(addressId);
+        when(address.getPostalCode()).thenReturn("01310100");
+        when(address.getStreet()).thenReturn("Av. Paulista");
+        when(address.getNumber()).thenReturn("1000");
+        when(address.getNeighborhood()).thenReturn("Bela Vista");
+        when(address.getCity()).thenReturn("Sao Paulo");
+        when(address.getCountry()).thenReturn("Brasil");
 
         Company company = org.mockito.Mockito.mock(Company.class);
         when(company.getId()).thenReturn(companyId);
+        when(company.getTradeName()).thenReturn("Operadora Teste");
+        when(company.getCnpj()).thenReturn("12345678000195");
+        when(company.getEmail()).thenReturn("contato@operadora.com");
+        when(company.getPrimaryPhone()).thenReturn("1133334444");
+        when(company.getSecondaryPhone()).thenReturn("11999999999");
+        when(company.getAddress()).thenReturn(address);
 
         User user = org.mockito.Mockito.mock(User.class);
         when(user.getId()).thenReturn(userId);
         when(user.getLogin()).thenReturn("user");
+        when(user.getName()).thenReturn("Usuario Teste");
+        when(user.getEmail()).thenReturn("user@operadora.com");
         when(user.getPasswordHash()).thenReturn("stored-hash");
         when(user.getCompany()).thenReturn(company);
         when(company.getLegalName()).thenReturn("Operadora Teste");
@@ -94,13 +113,21 @@ class AuthServiceTest {
         assertThat(response.token()).isEqualTo("jwt-token-value");
         assertThat(response.type()).isEqualTo("Bearer");
         assertThat(response.expiresAt()).isEqualTo(expiresAt);
-        assertThat(response.userId()).isEqualTo(userId);
-        assertThat(response.login()).isEqualTo("user");
-        assertThat(response.name()).isEqualTo(null); // mock não define getName(); esperado null
-        assertThat(response.email()).isEqualTo(null); // mock não define getEmail(); esperado null
-        assertThat(response.companyId()).isEqualTo(companyId);
-        assertThat(response.companyLegalName()).isEqualTo("Operadora Teste");
-        assertThat(response.role()).isEqualTo(UserRole.PROVIDER);
+        assertThat(response.user().id()).isEqualTo(userId);
+        assertThat(response.user().login()).isEqualTo("user");
+        assertThat(response.user().name()).isEqualTo("Usuario Teste");
+        assertThat(response.user().email()).isEqualTo("user@operadora.com");
+        assertThat(response.user().role()).isEqualTo(UserRole.PROVIDER);
+        assertThat(response.company().id()).isEqualTo(companyId);
+        assertThat(response.company().legalName()).isEqualTo("Operadora Teste");
+        assertThat(response.company().tradeName()).isEqualTo("Operadora Teste");
+        assertThat(response.company().cnpj()).isEqualTo("12345678000195");
+        assertThat(response.company().email()).isEqualTo("contato@operadora.com");
+        assertThat(response.company().primaryPhone()).isEqualTo("1133334444");
+        assertThat(response.company().secondaryPhone()).isEqualTo("11999999999");
+        assertThat(response.company().address().id()).isEqualTo(addressId);
+        assertThat(response.company().address().postalCode()).isEqualTo("01310100");
+        assertThat(response.company().address().street()).isEqualTo("Av. Paulista");
         verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER));
     }
 }

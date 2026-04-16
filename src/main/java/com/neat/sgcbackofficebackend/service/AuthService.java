@@ -1,6 +1,11 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
+import com.neat.sgcbackofficebackend.dto.LoginAddressDTO;
+import com.neat.sgcbackofficebackend.dto.LoginCompanyDTO;
+import com.neat.sgcbackofficebackend.dto.LoginUserDTO;
+import com.neat.sgcbackofficebackend.entity.Address;
+import com.neat.sgcbackofficebackend.entity.Company;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
@@ -47,13 +52,46 @@ public class AuthService {
                 result.token(),
                 "Bearer",
                 result.expiresAt(),
+                toLoginUser(user, role),
+                toLoginCompany(user.getCompany())
+        );
+    }
+
+    private static LoginUserDTO toLoginUser(User user, UserRole role) {
+        return new LoginUserDTO(
                 user.getId(),
                 user.getLogin(),
                 user.getName(),
                 user.getEmail(),
-                user.getCompany().getId(),
-                user.getCompany().getLegalName(),
                 role
+        );
+    }
+
+    private static LoginCompanyDTO toLoginCompany(Company company) {
+        return new LoginCompanyDTO(
+                company.getId(),
+                company.getLegalName(),
+                company.getTradeName(),
+                company.getCnpj(),
+                company.getEmail(),
+                company.getPrimaryPhone(),
+                company.getSecondaryPhone(),
+                toLoginAddress(company.getAddress())
+        );
+    }
+
+    private static LoginAddressDTO toLoginAddress(Address address) {
+        if (address == null) {
+            return null;
+        }
+        return new LoginAddressDTO(
+                address.getId(),
+                address.getPostalCode(),
+                address.getStreet(),
+                address.getNumber(),
+                address.getNeighborhood(),
+                address.getCity(),
+                address.getCountry()
         );
     }
 }
