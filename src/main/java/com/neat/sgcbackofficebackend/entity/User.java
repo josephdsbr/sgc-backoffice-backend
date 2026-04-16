@@ -33,6 +33,9 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
+    @Column(name = "name", length = 255)
+    private String name;
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -70,6 +73,10 @@ public class User {
         this.email = email;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
@@ -93,6 +100,7 @@ public class User {
     public UUID getId() { return id; }
     public String getLogin() { return login; }
     public String getEmail() { return email; }
+    public String getName() { return name; }
     public String getPasswordHash() { return passwordHash; }
     public Company getCompany() { return company; }
     public UserRole getRole() { return role; }

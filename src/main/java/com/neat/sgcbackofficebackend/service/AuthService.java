@@ -6,6 +6,7 @@ import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -25,6 +26,7 @@ public class AuthService {
     /**
      * Autentica por companyId, login e senha. Retorna o resultado do JWT ou lança se inválido.
      */
+    @Transactional(readOnly = true)
     public LoginResponse login(UUID companyId, String login, String password) {
         User user = userRepository.findByLoginAndCompany_Id(login, companyId)
                 .orElseThrow(() -> new InvalidCredentialsException());
@@ -44,7 +46,14 @@ public class AuthService {
         return new LoginResponse(
                 result.token(),
                 "Bearer",
-                result.expiresAt()
+                result.expiresAt(),
+                user.getId(),
+                user.getLogin(),
+                user.getName(),
+                user.getEmail(),
+                user.getCompany().getId(),
+                user.getCompany().getLegalName(),
+                role
         );
     }
 }

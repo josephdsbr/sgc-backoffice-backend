@@ -81,6 +81,7 @@ class AuthServiceTest {
         when(user.getLogin()).thenReturn("user");
         when(user.getPasswordHash()).thenReturn("stored-hash");
         when(user.getCompany()).thenReturn(company);
+        when(company.getLegalName()).thenReturn("Operadora Teste");
         when(user.getRole()).thenReturn(UserRole.PROVIDER);
 
         when(userRepository.findByLoginAndCompany_Id("user", companyId)).thenReturn(Optional.of(user));
@@ -93,6 +94,13 @@ class AuthServiceTest {
         assertThat(response.token()).isEqualTo("jwt-token-value");
         assertThat(response.type()).isEqualTo("Bearer");
         assertThat(response.expiresAt()).isEqualTo(expiresAt);
+        assertThat(response.userId()).isEqualTo(userId);
+        assertThat(response.login()).isEqualTo("user");
+        assertThat(response.name()).isEqualTo(null); // mock não define getName(); esperado null
+        assertThat(response.email()).isEqualTo(null); // mock não define getEmail(); esperado null
+        assertThat(response.companyId()).isEqualTo(companyId);
+        assertThat(response.companyLegalName()).isEqualTo("Operadora Teste");
+        assertThat(response.role()).isEqualTo(UserRole.PROVIDER);
         verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER));
     }
 }

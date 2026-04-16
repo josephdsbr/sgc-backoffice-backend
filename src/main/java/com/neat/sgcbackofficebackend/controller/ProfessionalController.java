@@ -30,7 +30,7 @@ public class ProfessionalController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
+    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER', 'EMERGENCY_STAFF')")
     @Operation(summary = "Listar por empresa", description = "Prestador só consulta a própria empresa; operadora pode consultar qualquer companyId")
     public ResponseEntity<List<ProfessionalSummaryDTO>> listByCompany(
             @Parameter(description = "ID da empresa credenciada") @RequestParam UUID companyId) {

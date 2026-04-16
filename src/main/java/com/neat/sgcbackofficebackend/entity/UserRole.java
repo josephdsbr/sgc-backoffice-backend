@@ -2,5 +2,6 @@ package com.neat.sgcbackofficebackend.entity;
 
 public enum UserRole {
     OPERATOR,
-    PROVIDER
+    PROVIDER,
+    EMERGENCY_STAFF
 }

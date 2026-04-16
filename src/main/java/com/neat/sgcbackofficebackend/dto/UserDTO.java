@@ -6,6 +6,7 @@ import java.util.UUID;
 public record UserDTO(
         UUID id,
         String login,
+        String name,
         String email,
         UUID companyId,
         String companyLegalName,

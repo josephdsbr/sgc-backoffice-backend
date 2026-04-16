@@ -38,6 +38,7 @@ public class UserService {
         return new com.neat.sgcbackofficebackend.dto.UserDTO(
                 e.getId(),
                 e.getLogin(),
+                e.getName(),
                 e.getEmail(),
                 e.getCompany().getId(),
                 e.getCompany().getLegalName(),

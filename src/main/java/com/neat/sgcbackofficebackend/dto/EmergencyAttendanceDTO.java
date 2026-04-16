@@ -1,0 +1,66 @@
+package com.neat.sgcbackofficebackend.dto;
+
+import com.neat.sgcbackofficebackend.entity.EmergencyAttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.EmergencyReviewDecision;
+import com.neat.sgcbackofficebackend.entity.EmergencySeverity;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public record EmergencyAttendanceDTO(
+        UUID id,
+        String occurrenceNumber,
+        EmergencyAttendanceStatus status,
+        Instant occurrenceAt,
+        String occurrencePlace,
+        String street,
+        String streetNumber,
+        String neighborhood,
+        String city,
+        String nearbyReference,
+        String patientName,
+        Integer patientAge,
+        String patientCpf,
+        String patientDocument,
+        List<String> supportFlags,
+        String teamNurse,
+        String teamNursingTechnician,
+        String teamDriver,
+        Instant communicationAt,
+        Instant departureAt,
+        Instant arrivalAt,
+        Instant departureFromSceneAt,
+        Instant destinationAt,
+        Instant returnAt,
+        Instant samuBaseAt,
+        List<String> qtaFlags,
+        List<String> natureFlags,
+        List<String> antecedentFlags,
+        EmergencySeverity presumedSeverity,
+        List<String> localAssessmentFlags,
+        EmergencySeverity confirmedSeverity,
+        List<String> consciousnessFlags,
+        List<String> motorFunctionFlags,
+        List<String> skinMucosaFlags,
+        List<String> respiratoryFlags,
+        List<String> cardiovascularFlags,
+        String chiefComplaint,
+        String destinationLabel,
+        String destinationOther,
+        String notes,
+        Instant reviewedAt,
+        UUID reviewedBy,
+        String reviewedByName,
+        EmergencyReviewDecision reviewDecision,
+        String reviewNotes,
+        UUID createdBy,
+        String createdByName,
+        UUID lastUpdatedBy,
+        String lastUpdatedByName,
+        List<EmergencyVitalSignDTO> vitalSigns,
+        List<EmergencyProcedureDTO> procedures,
+        List<EmergencyAuditEventDTO> auditEvents,
+        Instant createdAt,
+        Instant updatedAt
+) {}
