@@ -14,14 +14,12 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "config_indicators")
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ConfigIndicatorSetting {
@@ -75,6 +73,11 @@ public class ConfigIndicatorSetting {
     public UUID getId() { return id; }
     public ConfigIndicator getIndicator() { return indicator; }
     public ConfigIndicatorAction getValueCode() { return valueCode; }
+
+    public void setValueCode(ConfigIndicatorAction valueCode) {
+        this.valueCode = valueCode;
+    }
+
     public Boolean getActive() { return active; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

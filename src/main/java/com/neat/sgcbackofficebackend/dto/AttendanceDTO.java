@@ -16,6 +16,8 @@ public record AttendanceDTO(
         String beneficiaryCpf,
         UUID professionalId,
         UUID companyId,
+        AttendanceProfessionalDTO professional,
+        AttendanceCompanyDTO company,
         UUID injunctionId,
         String injunctionDescription,
         String locationDescription,

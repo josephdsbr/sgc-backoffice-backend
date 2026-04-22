@@ -11,7 +11,6 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -21,7 +20,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "procedures")
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Procedure {
@@ -67,12 +65,22 @@ public class Procedure {
     }
 
     public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
     public List<Plan> getPlans() { return plans; }
     public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public Integer getExpectedApplicationMinutes() { return expectedApplicationMinutes; }
+    public void setExpectedApplicationMinutes(Integer expectedApplicationMinutes) {
+        this.expectedApplicationMinutes = expectedApplicationMinutes;
+    }
     public BigDecimal getValue() { return value; }
+    public void setValue(BigDecimal value) { this.value = value; }
     public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }

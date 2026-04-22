@@ -1,6 +1,9 @@
 package com.neat.sgcbackofficebackend.service;
 
+import com.neat.sgcbackofficebackend.dto.AddressDTO;
+import com.neat.sgcbackofficebackend.dto.AttendanceCompanyDTO;
 import com.neat.sgcbackofficebackend.dto.AttendanceDTO;
+import com.neat.sgcbackofficebackend.dto.AttendanceProfessionalDTO;
 import com.neat.sgcbackofficebackend.dto.AttendanceGeoEventDTO;
 import com.neat.sgcbackofficebackend.dto.AttendancePhotoContent;
 import com.neat.sgcbackofficebackend.dto.AttendancePhotoDTO;
@@ -18,8 +21,10 @@ import com.neat.sgcbackofficebackend.entity.AttendanceGeoEvent;
 import com.neat.sgcbackofficebackend.entity.AttendancePhoto;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
 import com.neat.sgcbackofficebackend.entity.AttendanceValidationEvent;
+import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.Company;
+import com.neat.sgcbackofficebackend.entity.CompanyType;
 import com.neat.sgcbackofficebackend.entity.ConfigIndicator;
 import com.neat.sgcbackofficebackend.entity.ConfigIndicatorAction;
 import com.neat.sgcbackofficebackend.entity.ConfigIndicatorSetting;
@@ -40,6 +45,7 @@ import com.neat.sgcbackofficebackend.repository.AttendanceGeoEventRepository;
 import com.neat.sgcbackofficebackend.repository.AttendanceGlossReasonRepository;
 import com.neat.sgcbackofficebackend.repository.AttendancePhotoRepository;
 import com.neat.sgcbackofficebackend.repository.AttendanceRepository;
+import com.neat.sgcbackofficebackend.repository.AttendanceSpecifications;
 import com.neat.sgcbackofficebackend.repository.AttendanceValidationEventRepository;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
 import com.neat.sgcbackofficebackend.repository.CompanyRepository;
@@ -52,6 +58,7 @@ import com.neat.sgcbackofficebackend.security.JwtPrincipal;
 import com.neat.sgcbackofficebackend.security.SecurityUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -188,15 +195,43 @@ public class AttendanceService {
     }
 
     @Transactional(readOnly = true)
-    public Page<AttendanceDTO> list(Pageable pageable, AttendanceStatus status, JwtPrincipal principal, UUID companyIdHeader) {
-        UUID companyId = requireCompanyScope(principal, companyIdHeader);
-        Page<Attendance> page;
-        if (status != null) {
-            page = attendanceRepository.findByCompany_IdAndStatus(companyId, status, pageable);
-        } else {
-            page = attendanceRepository.findByCompany_Id(companyId, pageable);
+    public Page<AttendanceDTO> list(
+            Pageable pageable,
+            AttendanceStatus status,
+            JwtPrincipal principal,
+            UUID companyIdHeader,
+            UUID attendanceId,
+            UUID beneficiaryId,
+            UUID procedureId,
+            Instant requestedFrom,
+            Instant requestedTo
+    ) {
+        if (requestedFrom != null && requestedTo != null && requestedFrom.isAfter(requestedTo)) {
+            throw new IllegalArgumentException("requestedFrom must be before or equal to requestedTo");
         }
-        return page.map(a -> toFullDto(a));
+        UUID companyScope = isGlobalOperatorScope(principal) ? null : requireCompanyScope(principal, companyIdHeader);
+        Specification<Attendance> spec = AttendanceSpecifications.withFilters(
+                companyScope,
+                status,
+                attendanceId,
+                beneficiaryId,
+                procedureId,
+                requestedFrom,
+                requestedTo
+        );
+        return attendanceRepository.findAll(spec, pageable).map(this::toFullDto);
+    }
+
+    /**
+     * Operadora vê pedidos de todas as prestadoras: papel OPERATOR ou empresa com {@link CompanyType#OPERATOR}.
+     */
+    private boolean isGlobalOperatorScope(JwtPrincipal principal) {
+        if (principal.role() == UserRole.OPERATOR) {
+            return true;
+        }
+        Company company = companyRepository.findById(principal.companyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Company", principal.companyId()));
+        return company.getCompanyType() == CompanyType.OPERATOR;
     }
 
     private UUID requireCompanyScope(JwtPrincipal principal, UUID companyIdHeader) {
@@ -211,7 +246,6 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceDTO approveStart(UUID id, JwtPrincipal principal) {
-//        SecurityUtils.requireOperator();
         Attendance a = loadAttendance(id);
         if (a.getStatus() != AttendanceStatus.REQUESTED) {
             throw new InvalidAttendanceStatusException(a.getStatus(), "Only REQUESTED attendances can be approved");
@@ -430,7 +464,7 @@ public class AttendanceService {
     }
 
     private void assertCanAccess(Attendance a, JwtPrincipal principal) {
-        if (principal.role() == UserRole.OPERATOR) {
+        if (isGlobalOperatorScope(principal)) {
             return;
         }
         if (!a.getCompany().getId().equals(principal.companyId())) {
@@ -631,6 +665,8 @@ public class AttendanceService {
                 a.getBeneficiary().getCpf(),
                 a.getProfessional().getId(),
                 a.getCompany().getId(),
+                toAttendanceProfessionalDto(a.getProfessional()),
+                toAttendanceCompanyDto(a.getCompany()),
                 a.getInjunction() != null ? a.getInjunction().getId() : null,
                 a.getInjunction() != null ? a.getInjunction().getInjunctionText() : null,
                 a.getLocationDescription(),
@@ -652,6 +688,48 @@ public class AttendanceService {
                 photoDtos,
                 a.getCreatedAt(),
                 a.getUpdatedAt()
+        );
+    }
+
+    private static AttendanceProfessionalDTO toAttendanceProfessionalDto(Professional p) {
+        return new AttendanceProfessionalDTO(
+                p.getId(),
+                p.getName(),
+                p.getCpf(),
+                p.getPhone(),
+                p.getCrm(),
+                p.getEmail()
+        );
+    }
+
+    private static AttendanceCompanyDTO toAttendanceCompanyDto(Company c) {
+        Boolean active = c.getActive();
+        return new AttendanceCompanyDTO(
+                c.getId(),
+                c.getCompanyType() != null ? c.getCompanyType().name() : null,
+                c.getCnpj(),
+                c.getLegalName(),
+                c.getTradeName(),
+                c.getEmail(),
+                c.getPrimaryPhone(),
+                c.getSecondaryPhone(),
+                active != null && active,
+                toAddressDto(c.getAddress())
+        );
+    }
+
+    private static AddressDTO toAddressDto(Address a) {
+        if (a == null) {
+            return null;
+        }
+        return new AddressDTO(
+                a.getId(),
+                a.getPostalCode(),
+                a.getStreet(),
+                a.getNumber(),
+                a.getNeighborhood(),
+                a.getCity(),
+                a.getCountry()
         );
     }
 

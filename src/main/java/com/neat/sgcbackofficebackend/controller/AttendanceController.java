@@ -38,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -64,13 +65,28 @@ public class AttendanceController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
-    @Operation(summary = "Listar atendimentos")
+    @Operation(summary = "Listar atendimentos", description = "Filtros opcionais por id, beneficiário, procedimento (via liminar), intervalo de requestedAt e status. Operadora vê todas as empresas; prestador só a própria.")
     public ResponseEntity<Page<AttendanceDTO>> list(
             @PageableDefault(size = 20) Pageable pageable,
             @RequestParam(required = false) AttendanceStatus status,
+            @RequestParam(required = false) UUID id,
+            @RequestParam(required = false) UUID beneficiaryId,
+            @RequestParam(required = false) UUID procedureId,
+            @RequestParam(required = false) Instant requestedFrom,
+            @RequestParam(required = false) Instant requestedTo,
             @RequestHeader(value = "X-Company-Id", required = false) UUID companyIdHeader) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();
-        return ResponseEntity.ok(attendanceService.list(pageable, status, principal, companyIdHeader));
+        return ResponseEntity.ok(attendanceService.list(
+                pageable,
+                status,
+                principal,
+                companyIdHeader,
+                id,
+                beneficiaryId,
+                procedureId,
+                requestedFrom,
+                requestedTo
+        ));
     }
 
     @GetMapping("/{id}")
@@ -97,8 +113,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/{id}/approve-start")
-//    @PreAuthorize("hasRole('OPERATOR')")
-    @PreAuthorize("hasRole('PROVIDER')")
+    @PreAuthorize("hasRole('OPERATOR')")
     @Operation(summary = "Aprovar início do atendimento")
     public ResponseEntity<AttendanceDTO> approveStart(@PathVariable UUID id) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();
@@ -140,7 +155,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/{id}/confirm-final")
-    @PreAuthorize("hasRole('PROVIDER')")
+    @PreAuthorize("hasRole('OPERATOR')")
     @Operation(summary = "Confirmar análise final")
     public ResponseEntity<AttendanceDTO> confirmFinal(
             @PathVariable UUID id,

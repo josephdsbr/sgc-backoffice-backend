@@ -13,10 +13,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -60,5 +63,41 @@ class ConfigIndicatorSettingServiceTest {
         assertThat(dto.indicator()).isEqualTo("METADATA_INTEGRATION");
         assertThat(dto.valueCode()).isEqualTo("S");
         assertThat(dto.active()).isTrue();
+    }
+
+    @Test
+    void updateValue_incompatibleValue_throwsIllegalArgument() {
+        assertThatThrownBy(() -> service.updateValue(ConfigIndicator.METADATA_INTEGRATION, ConfigIndicatorAction.BLOCK))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void updateValue_notFound_throwsResourceNotFound() {
+        when(repository.findByIndicator(ConfigIndicator.METADATA_INTEGRATION)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.updateValue(ConfigIndicator.METADATA_INTEGRATION, ConfigIndicatorAction.NO))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void updateValue_persistsAndReturnsDto() {
+        Instant created = Instant.parse("2025-01-01T12:00:00Z");
+        UUID id = UUID.randomUUID();
+        ConfigIndicatorSetting entity = mock(ConfigIndicatorSetting.class);
+        when(entity.getId()).thenReturn(id);
+        when(entity.getIndicator()).thenReturn(ConfigIndicator.METADATA_INTEGRATION);
+        when(entity.getValueCode()).thenReturn(ConfigIndicatorAction.NO);
+        when(entity.getActive()).thenReturn(true);
+        when(entity.getCreatedAt()).thenReturn(created);
+        when(entity.getUpdatedAt()).thenReturn(created);
+
+        when(repository.findByIndicator(ConfigIndicator.METADATA_INTEGRATION)).thenReturn(Optional.of(entity));
+        when(repository.save(entity)).thenReturn(entity);
+
+        ConfigIndicatorDTO dto = service.updateValue(ConfigIndicator.METADATA_INTEGRATION, ConfigIndicatorAction.NO);
+
+        assertThat(dto.valueCode()).isEqualTo("N");
+        verify(entity).setValueCode(ConfigIndicatorAction.NO);
+        verify(repository).save(entity);
     }
 }

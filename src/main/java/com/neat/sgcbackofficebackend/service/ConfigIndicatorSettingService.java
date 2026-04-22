@@ -1,6 +1,8 @@
 package com.neat.sgcbackofficebackend.service;
 
 import com.neat.sgcbackofficebackend.dto.ConfigIndicatorDTO;
+import com.neat.sgcbackofficebackend.entity.ConfigIndicator;
+import com.neat.sgcbackofficebackend.entity.ConfigIndicatorAction;
 import com.neat.sgcbackofficebackend.entity.ConfigIndicatorSetting;
 import com.neat.sgcbackofficebackend.repository.ConfigIndicatorSettingRepository;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,19 @@ public class ConfigIndicatorSettingService {
                 .stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    @Transactional
+    public ConfigIndicatorDTO updateValue(ConfigIndicator indicator, ConfigIndicatorAction valueCode) {
+        if (!valueCode.isCompatibleWith(indicator.getType())) {
+            throw new IllegalArgumentException(
+                    "valueCode " + valueCode + " is not valid for indicator " + indicator.name()
+                            + " (type " + indicator.getType() + ")");
+        }
+        ConfigIndicatorSetting setting = repository.findByIndicator(indicator)
+                .orElseThrow(() -> new ResourceNotFoundException("ConfigIndicator", indicator.name()));
+        setting.setValueCode(valueCode);
+        return toDTO(repository.save(setting));
     }
 
     private ConfigIndicatorDTO toDTO(ConfigIndicatorSetting entity) {
