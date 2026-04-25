@@ -6,5 +6,6 @@ public enum EmergencyAuditAction {
     STARTED,
     CLOSED,
     REVIEWED,
-    LOOKUP_CPF
+    LOOKUP_CPF,
+    MEDIA_ADDED
 }

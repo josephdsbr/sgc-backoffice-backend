@@ -5,6 +5,8 @@ import com.neat.sgcbackofficebackend.dto.AddEmergencyVitalSignRequest;
 import com.neat.sgcbackofficebackend.dto.CreateEmergencyAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.EmergencyAttendanceDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyLookupResponse;
+import com.neat.sgcbackofficebackend.dto.EmergencyMediaContent;
+import com.neat.sgcbackofficebackend.entity.EmergencyMediaMoment;
 import com.neat.sgcbackofficebackend.dto.EmergencyReviewRequest;
 import com.neat.sgcbackofficebackend.dto.UpdateEmergencyAttendanceRequest;
 import com.neat.sgcbackofficebackend.entity.EmergencyAttendanceStatus;
@@ -19,7 +21,9 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,10 +31,13 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -156,5 +163,33 @@ public class EmergencyAttendanceController {
     @Operation(summary = "Obter atendimento emergencial por id")
     public ResponseEntity<EmergencyAttendanceDTO> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(emergencyAttendanceService.getById(id));
+    }
+
+    @PostMapping(value = "/attendances/{id}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER','EMERGENCY_STAFF')")
+    @Operation(summary = "Adicionar mídia (foto/vídeo) ao atendimento emergencial")
+    public ResponseEntity<EmergencyAttendanceDTO> addMedia(
+            @PathVariable UUID id,
+            @RequestParam EmergencyMediaMoment moment,
+            @RequestParam(required = false) Instant capturedAt,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
+            @RequestPart("file") MultipartFile file,
+            HttpServletRequest request
+    ) throws IOException {
+        JwtPrincipal principal = SecurityUtils.requireCurrentUser();
+        return ResponseEntity.ok(emergencyAttendanceService.addMedia(
+                id, moment, capturedAt, latitude, longitude, file, principal,
+                HttpClientIp.resolve(request), request.getHeader("User-Agent")));
+    }
+
+    @GetMapping("/attendances/{id}/media/{mediaId}")
+    @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER','EMERGENCY_STAFF')")
+    @Operation(summary = "Baixar mídia (foto/vídeo) do atendimento emergencial")
+    public ResponseEntity<byte[]> getMedia(@PathVariable UUID id, @PathVariable UUID mediaId) {
+        EmergencyMediaContent content = emergencyAttendanceService.getMediaContent(id, mediaId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, content.contentType())
+                .body(content.data());
     }
 }

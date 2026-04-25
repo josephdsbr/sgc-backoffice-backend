@@ -6,15 +6,19 @@ import com.neat.sgcbackofficebackend.dto.CreateEmergencyAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.EmergencyAttendanceDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyAuditEventDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyLookupResponse;
+import com.neat.sgcbackofficebackend.dto.EmergencyMediaContent;
+import com.neat.sgcbackofficebackend.dto.EmergencyMediaDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyProcedureDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyReviewRequest;
 import com.neat.sgcbackofficebackend.dto.EmergencyVitalSignDTO;
 import com.neat.sgcbackofficebackend.dto.UpdateEmergencyAttendanceRequest;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.EmergencyAttendance;
+import com.neat.sgcbackofficebackend.entity.EmergencyAttendanceMedia;
 import com.neat.sgcbackofficebackend.entity.EmergencyAttendanceStatus;
 import com.neat.sgcbackofficebackend.entity.EmergencyAuditAction;
 import com.neat.sgcbackofficebackend.entity.EmergencyAuditEvent;
+import com.neat.sgcbackofficebackend.entity.EmergencyMediaMoment;
 import com.neat.sgcbackofficebackend.entity.EmergencyProcedureRecord;
 import com.neat.sgcbackofficebackend.entity.EmergencyReviewDecision;
 import com.neat.sgcbackofficebackend.entity.EmergencySeverity;
@@ -23,6 +27,7 @@ import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.BeneficiaryRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyAttendanceRepository;
+import com.neat.sgcbackofficebackend.repository.EmergencyAttendanceMediaRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyAuditEventRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyProcedureRecordRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyVitalSignRepository;
@@ -35,7 +40,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -53,6 +60,7 @@ public class EmergencyAttendanceService {
     private static final DateTimeFormatter OCCURRENCE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC);
 
     private final EmergencyAttendanceRepository emergencyAttendanceRepository;
+    private final EmergencyAttendanceMediaRepository emergencyAttendanceMediaRepository;
     private final EmergencyVitalSignRepository emergencyVitalSignRepository;
     private final EmergencyProcedureRecordRepository emergencyProcedureRecordRepository;
     private final EmergencyAuditEventRepository emergencyAuditEventRepository;
@@ -62,6 +70,7 @@ public class EmergencyAttendanceService {
 
     public EmergencyAttendanceService(
             EmergencyAttendanceRepository emergencyAttendanceRepository,
+            EmergencyAttendanceMediaRepository emergencyAttendanceMediaRepository,
             EmergencyVitalSignRepository emergencyVitalSignRepository,
             EmergencyProcedureRecordRepository emergencyProcedureRecordRepository,
             EmergencyAuditEventRepository emergencyAuditEventRepository,
@@ -70,6 +79,7 @@ public class EmergencyAttendanceService {
             @Value("${feature.emergency.enabled:true}") boolean emergencyEnabled
     ) {
         this.emergencyAttendanceRepository = emergencyAttendanceRepository;
+        this.emergencyAttendanceMediaRepository = emergencyAttendanceMediaRepository;
         this.emergencyVitalSignRepository = emergencyVitalSignRepository;
         this.emergencyProcedureRecordRepository = emergencyProcedureRecordRepository;
         this.emergencyAuditEventRepository = emergencyAuditEventRepository;
@@ -95,7 +105,8 @@ public class EmergencyAttendanceService {
                 request.antecedentFlags(), request.presumedSeverity(), request.localAssessmentFlags(),
                 request.confirmedSeverity(), request.consciousnessFlags(), request.motorFunctionFlags(),
                 request.skinMucosaFlags(), request.respiratoryFlags(), request.cardiovascularFlags(),
-                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes());
+                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes(),
+                request.releasedOnScene(), request.refusedRemoval(), request.refusedCare());
         attendance.setCreatedBy(actor);
         attendance.setLastUpdatedBy(actor);
         attendance = emergencyAttendanceRepository.save(attendance);
@@ -153,7 +164,9 @@ public class EmergencyAttendanceService {
                 request.antecedentFlags(), request.presumedSeverity(), request.localAssessmentFlags(),
                 request.confirmedSeverity(), request.consciousnessFlags(), request.motorFunctionFlags(),
                 request.skinMucosaFlags(), request.respiratoryFlags(), request.cardiovascularFlags(),
-                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes());
+                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes(),
+                request.releasedOnScene(), request.refusedRemoval(), request.refusedCare());
+        validateRefusalEvidenceOnUpdate(attendance, request.refusedRemoval(), request.refusedCare());
         attendance.setLastUpdatedBy(actor);
         attendance = emergencyAttendanceRepository.save(attendance);
 
@@ -184,6 +197,7 @@ public class EmergencyAttendanceService {
         if (attendance.getStatus() != EmergencyAttendanceStatus.OPEN && attendance.getStatus() != EmergencyAttendanceStatus.IN_PROGRESS) {
             throw new InvalidAttendanceStatusException(null, "Only OPEN or IN_PROGRESS emergency attendance can be closed");
         }
+        assertRefusalEvidenceIfNeeded(attendance);
         attendance.setStatus(EmergencyAttendanceStatus.CLOSED);
         attendance.setLastUpdatedBy(actor);
         attendance = emergencyAttendanceRepository.save(attendance);
@@ -259,6 +273,60 @@ public class EmergencyAttendanceService {
     }
 
     @Transactional
+    public EmergencyAttendanceDTO addMedia(
+            UUID attendanceId,
+            EmergencyMediaMoment moment,
+            Instant capturedAt,
+            Double latitude,
+            Double longitude,
+            MultipartFile file,
+            JwtPrincipal principal,
+            String ipAddress,
+            String userAgent
+    ) throws IOException {
+        assertFeatureEnabled();
+        User actor = loadUser(principal.userId());
+        EmergencyAttendance attendance = loadAttendance(attendanceId);
+        assertEditable(attendance);
+        if (file.isEmpty()) {
+            throw new IllegalArgumentException("File is required");
+        }
+        String contentType = trimToNull(file.getContentType());
+        if (contentType == null || (!contentType.startsWith("image/") && !contentType.startsWith("video/"))) {
+            throw new IllegalArgumentException("Only image/* or video/* media is accepted");
+        }
+
+        EmergencyAttendanceMedia media = new EmergencyAttendanceMedia();
+        media.setAttendance(attendance);
+        media.setMomentCode(moment);
+        media.setCapturedAt(capturedAt != null ? capturedAt : Instant.now());
+        media.setLatitude(latitude);
+        media.setLongitude(longitude);
+        media.setIpAddress(trimToNull(ipAddress));
+        media.setContentType(contentType);
+        media.setFileName(file.getOriginalFilename());
+        media.setFileSizeBytes(file.getSize());
+        media.setData(file.getBytes());
+        emergencyAttendanceMediaRepository.save(media);
+
+        attendance.setLastUpdatedBy(actor);
+        emergencyAttendanceRepository.save(attendance);
+        saveAudit(attendance, actor, EmergencyAuditAction.MEDIA_ADDED, "Emergency media added: " + moment, ipAddress, userAgent);
+        return toDto(attendance);
+    }
+
+    @Transactional(readOnly = true)
+    public EmergencyMediaContent getMediaContent(UUID attendanceId, UUID mediaId) {
+        assertFeatureEnabled();
+        EmergencyAttendanceMedia media = emergencyAttendanceMediaRepository.findByIdAndAttendance_Id(mediaId, attendanceId)
+                .orElseThrow(() -> new ResourceNotFoundException("EmergencyAttendanceMedia", mediaId));
+        return new EmergencyMediaContent(
+                media.getData(),
+                media.getContentType() != null ? media.getContentType() : "application/octet-stream"
+        );
+    }
+
+    @Transactional
     public EmergencyLookupResponse lookupByCpf(String rawCpf, JwtPrincipal principal, String ipAddress, String userAgent) {
         assertFeatureEnabled();
         User actor = loadUser(principal.userId());
@@ -308,6 +376,24 @@ public class EmergencyAttendanceService {
         if (attendance.getStatus() == EmergencyAttendanceStatus.CLOSED || attendance.getStatus() == EmergencyAttendanceStatus.REVIEWED) {
             throw new InvalidAttendanceStatusException(null, "Closed/reviewed emergency attendance cannot be edited");
         }
+    }
+
+    private void validateRefusalEvidenceOnUpdate(EmergencyAttendance attendance, Boolean refusedRemovalPatch, Boolean refusedCarePatch) {
+        boolean requestedRefusal = Boolean.TRUE.equals(refusedRemovalPatch) || Boolean.TRUE.equals(refusedCarePatch);
+        if (requestedRefusal && !hasRefusalEvidence(attendance.getId())) {
+            throw new IllegalArgumentException("Recusa exige mídia de evidência (foto/vídeo) com momento REFUSAL_EVIDENCE");
+        }
+    }
+
+    private void assertRefusalEvidenceIfNeeded(EmergencyAttendance attendance) {
+        boolean hasRefusal = Boolean.TRUE.equals(attendance.getRefusedRemoval()) || Boolean.TRUE.equals(attendance.getRefusedCare());
+        if (hasRefusal && !hasRefusalEvidence(attendance.getId())) {
+            throw new IllegalArgumentException("Fechamento bloqueado: adicione evidência de recusa (REFUSAL_EVIDENCE)");
+        }
+    }
+
+    private boolean hasRefusalEvidence(UUID attendanceId) {
+        return emergencyAttendanceMediaRepository.existsByAttendance_IdAndMomentCode(attendanceId, EmergencyMediaMoment.REFUSAL_EVIDENCE);
     }
 
     private void assertFeatureEnabled() {
@@ -457,7 +543,10 @@ public class EmergencyAttendanceService {
             String chiefComplaint,
             String destinationLabel,
             String destinationOther,
-            String notes
+            String notes,
+            Boolean releasedOnScene,
+            Boolean refusedRemoval,
+            Boolean refusedCare
     ) {
         if (occurrenceAt != null) attendance.setOccurrenceAt(occurrenceAt);
         if (occurrencePlace != null) attendance.setOccurrencePlace(trimToNull(occurrencePlace));
@@ -496,6 +585,9 @@ public class EmergencyAttendanceService {
         if (destinationLabel != null) attendance.setDestinationLabel(trimToNull(destinationLabel));
         if (destinationOther != null) attendance.setDestinationOther(trimToNull(destinationOther));
         if (notes != null) attendance.setNotes(trimToNull(notes));
+        if (releasedOnScene != null) attendance.setReleasedOnScene(releasedOnScene);
+        if (refusedRemoval != null) attendance.setRefusedRemoval(refusedRemoval);
+        if (refusedCare != null) attendance.setRefusedCare(refusedCare);
     }
 
     private EmergencyAttendanceDTO toDto(EmergencyAttendance attendance) {
@@ -540,6 +632,8 @@ public class EmergencyAttendanceService {
                 ))
                 .toList();
 
+        List<EmergencyMediaDTO> media = emergencyAttendanceMediaRepository.findMediaMetadataByAttendanceId(attendance.getId());
+
         return new EmergencyAttendanceDTO(
                 attendance.getId(),
                 attendance.getOccurrenceNumber(),
@@ -581,6 +675,9 @@ public class EmergencyAttendanceService {
                 attendance.getDestinationLabel(),
                 attendance.getDestinationOther(),
                 attendance.getNotes(),
+                attendance.getReleasedOnScene(),
+                attendance.getRefusedRemoval(),
+                attendance.getRefusedCare(),
                 attendance.getReviewedAt(),
                 attendance.getReviewedBy() != null ? attendance.getReviewedBy().getId() : null,
                 attendance.getReviewedBy() != null ? attendance.getReviewedBy().getName() : null,
@@ -592,6 +689,7 @@ public class EmergencyAttendanceService {
                 attendance.getLastUpdatedBy().getName(),
                 vitalSigns,
                 procedures,
+                media,
                 auditEvents,
                 attendance.getCreatedAt(),
                 attendance.getUpdatedAt()

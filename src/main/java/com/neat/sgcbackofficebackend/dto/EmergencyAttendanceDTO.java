@@ -49,6 +49,9 @@ public record EmergencyAttendanceDTO(
         String destinationLabel,
         String destinationOther,
         String notes,
+        Boolean releasedOnScene,
+        Boolean refusedRemoval,
+        Boolean refusedCare,
         Instant reviewedAt,
         UUID reviewedBy,
         String reviewedByName,
@@ -60,6 +63,7 @@ public record EmergencyAttendanceDTO(
         String lastUpdatedByName,
         List<EmergencyVitalSignDTO> vitalSigns,
         List<EmergencyProcedureDTO> procedures,
+        List<EmergencyMediaDTO> media,
         List<EmergencyAuditEventDTO> auditEvents,
         Instant createdAt,
         Instant updatedAt

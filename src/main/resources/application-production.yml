@@ -1,0 +1,19 @@
+# Profile Spring "production" (ex.: SPRING_PROFILES_ACTIVE=production no Railway).
+# Banco: mesmo host/porta/base do serviço Railway indicado (proxy público).
+# Segurança: defina a senha só no painel do Railway, nunca no Git:
+#   SPRING_DATASOURCE_PASSWORD=<sua senha>
+#
+# Equivalente ao connection string postgres://postgres:***@shortline.proxy.rlwy.net:10293/railway
+server:
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: jdbc:postgresql://shortline.proxy.rlwy.net:10293/railway
+    username: postgres
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  flyway:
+    # Mesmo conjunto que o profile local: migrations + seeds em classpath:db/seed
+    locations: classpath:db/migration,classpath:db/seed
+    out-of-order: true

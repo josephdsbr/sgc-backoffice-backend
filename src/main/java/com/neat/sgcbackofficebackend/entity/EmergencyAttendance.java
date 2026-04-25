@@ -141,6 +141,15 @@ public class EmergencyAttendance {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
+    @Column(name = "released_on_scene", nullable = false)
+    private Boolean releasedOnScene = false;
+
+    @Column(name = "refused_removal", nullable = false)
+    private Boolean refusedRemoval = false;
+
+    @Column(name = "refused_care", nullable = false)
+    private Boolean refusedCare = false;
+
     @Column(name = "reviewed_at")
     private Instant reviewedAt;
 
@@ -264,6 +273,12 @@ public class EmergencyAttendance {
     public void setDestinationOther(String destinationOther) { this.destinationOther = destinationOther; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public Boolean getReleasedOnScene() { return releasedOnScene; }
+    public void setReleasedOnScene(Boolean releasedOnScene) { this.releasedOnScene = releasedOnScene; }
+    public Boolean getRefusedRemoval() { return refusedRemoval; }
+    public void setRefusedRemoval(Boolean refusedRemoval) { this.refusedRemoval = refusedRemoval; }
+    public Boolean getRefusedCare() { return refusedCare; }
+    public void setRefusedCare(Boolean refusedCare) { this.refusedCare = refusedCare; }
     public Instant getReviewedAt() { return reviewedAt; }
     public void setReviewedAt(Instant reviewedAt) { this.reviewedAt = reviewedAt; }
     public User getReviewedBy() { return reviewedBy; }

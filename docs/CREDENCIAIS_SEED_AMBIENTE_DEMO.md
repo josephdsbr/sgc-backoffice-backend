@@ -1,0 +1,37 @@
+# Credenciais de demonstração (seeds)
+
+Documento para envio a usuários que vão testar o sistema com os **dados criados pelos scripts Flyway em `db/seed`** (profile Spring `local` ou `production` com seeds habilitados).
+
+**Senha padrão de todos os usuários abaixo:** `password`
+
+> **Atenção:** são credenciais fictícias para homologação. Não reutilize em produção real; altere senhas e dados após o primeiro acesso.
+
+---
+
+## Empresas (CNPJ sem formatação)
+
+| Empresa (nome fantasia) | Tipo        | CNPJ           |
+|-------------------------|-------------|----------------|
+| Operadora Saúde         | Operadora   | `12345678000195` |
+| Clínica Médica          | Prestadora  | `98765432000111` |
+| SAMU Base Central       | Prestadora  | `11222333000181` |
+
+---
+
+## Usuários e acesso
+
+| Login                 | E-mail                          | Empresa (CNPJ)   | Perfil no sistema   | Senha     |
+|-----------------------|---------------------------------|------------------|---------------------|-----------|
+| `admin`               | `admin@operadorasaude.com.br`   | `12345678000195` | OPERATOR            | `password` |
+| `usuario.clinica`     | `usuario@clinicamedica.com.br` | `98765432000111` | PROVIDER            | `password` |
+| `emergencia.coordenador` | `coordenador@samubasecentral.local` | `11222333000181` | EMERGENCY_STAFF | `password` |
+| `emergencia.tecnico`  | `tecnico@samubasecentral.local` | `11222333000181` | EMERGENCY_STAFF     | `password` |
+
+O login na API de autenticação é o campo **login** (não necessariamente o e-mail).
+
+---
+
+## Origem no código
+
+- Usuários e hash BCrypt: [`V10__seed_local_data.sql`](../src/main/resources/db/seed/V10__seed_local_data.sql), [`V29__seed_local_emergency_company.sql`](../src/main/resources/db/seed/V29__seed_local_emergency_company.sql)
+- Perfil `admin` como OPERATOR: [`V33__seed_local_admin_operator_role.sql`](../src/main/resources/db/seed/V33__seed_local_admin_operator_role.sql)

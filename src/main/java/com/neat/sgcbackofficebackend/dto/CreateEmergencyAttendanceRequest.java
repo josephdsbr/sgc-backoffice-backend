@@ -43,5 +43,8 @@ public record CreateEmergencyAttendanceRequest(
         String chiefComplaint,
         @Size(max = 255) String destinationLabel,
         @Size(max = 255) String destinationOther,
-        String notes
+        String notes,
+        Boolean releasedOnScene,
+        Boolean refusedRemoval,
+        Boolean refusedCare
 ) {}

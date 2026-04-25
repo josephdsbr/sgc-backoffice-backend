@@ -2,7 +2,7 @@
 
 ## Pré-requisitos
 
-- Java 25
+- Java 21
 - Docker (para PostgreSQL em desenvolvimento)
 
 ## Desenvolvimento local

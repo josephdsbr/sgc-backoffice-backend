@@ -18,7 +18,7 @@
     <description>sgc-backoffice-backend</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>21</java.version>
     </properties>
 
     <dependencies>
@@ -105,6 +105,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.neat.sgcbackofficebackend.SgcBackofficeBackendApplication</mainClass>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.flywaydb</groupId>
@@ -128,4 +131,11 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Railway / CI often pass -Pproduction; define so Maven does not warn. -->
+        <profile>
+            <id>production</id>
+        </profile>
+    </profiles>
 </project>
