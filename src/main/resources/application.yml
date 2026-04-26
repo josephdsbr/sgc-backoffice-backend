@@ -48,3 +48,5 @@ app:
   jwt:
     secret: ${JWT_SECRET:sgc-backoffice-jwt-secret-key-min-256-bits-for-hs256-please-change-in-production}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  data-dictionary:
+    fallback-locales: ${DATA_DICTIONARY_FALLBACK_LOCALES:pt-BR,en-US}
