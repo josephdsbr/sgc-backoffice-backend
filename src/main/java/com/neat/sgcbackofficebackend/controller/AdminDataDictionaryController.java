@@ -27,7 +27,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/admin/data-dictionary")
 @Tag(name = "Admin Data Dictionary", description = "Administração do dicionário de dados")
-@PreAuthorize("hasRole('OPERATOR')")
 public class AdminDataDictionaryController {
 
     private final DataDictionaryService dataDictionaryService;
@@ -49,6 +48,7 @@ public class AdminDataDictionaryController {
     }
 
     @PutMapping("/definitions/{key}/locales/{locale}")
+    @PreAuthorize("hasRole('OPERATOR')")
     @Operation(summary = "Criar ou atualizar tradução por key+locale")
     public ResponseEntity<DataDictionaryTranslationDTO> upsertTranslation(
             @PathVariable String key,

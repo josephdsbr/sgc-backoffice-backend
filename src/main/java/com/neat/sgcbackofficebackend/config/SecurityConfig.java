@@ -31,6 +31,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/data-dictionary").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/admin/data-dictionary/definitions").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/admin/data-dictionary/translations").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/companies/cnpj/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
