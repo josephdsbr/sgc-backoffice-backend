@@ -132,6 +132,75 @@ public class EmergencyAttendance {
     @Column(name = "chief_complaint", columnDefinition = "TEXT")
     private String chiefComplaint;
 
+    @Column(name = "requester_name", length = 255)
+    private String requesterName;
+
+    @Column(name = "requester_phone", length = 30)
+    private String requesterPhone;
+
+    @Column(name = "requester_relationship", length = 120)
+    private String requesterRelationship;
+
+    @Column(name = "doctor_name", length = 255)
+    private String doctorName;
+
+    @Column(name = "doctor_crm", length = 50)
+    private String doctorCrm;
+
+    @Column(name = "regulator_name", length = 255)
+    private String regulatorName;
+
+    @Column(name = "regulator_contact", length = 120)
+    private String regulatorContact;
+
+    @Column(name = "digestive_flags", columnDefinition = "TEXT")
+    private String digestiveFlags;
+
+    @Column(name = "urinary_flags", columnDefinition = "TEXT")
+    private String urinaryFlags;
+
+    @Column(name = "chief_complaint_flags", columnDefinition = "TEXT")
+    private String chiefComplaintFlags;
+
+    @Column(name = "chief_complaint_description", columnDefinition = "TEXT")
+    private String chiefComplaintDescription;
+
+    @Column(name = "diagnosis_flags", columnDefinition = "TEXT")
+    private String diagnosisFlags;
+
+    @Column(name = "diagnosis_other", length = 500)
+    private String diagnosisOther;
+
+    @Column(name = "interventions", columnDefinition = "TEXT")
+    private String interventions;
+
+    @Column(name = "nursing_evolution", columnDefinition = "TEXT")
+    private String nursingEvolution;
+
+    @Column(name = "has_patient_belongings")
+    private Boolean hasPatientBelongings;
+
+    @Column(name = "patient_belongings_description", length = 500)
+    private String patientBelongingsDescription;
+
+    @Column(name = "procedure_respiratory_flags", columnDefinition = "TEXT")
+    private String procedureRespiratoryFlags;
+
+    @Column(name = "procedure_venous_flags", columnDefinition = "TEXT")
+    private String procedureVenousFlags;
+
+    @Column(name = "procedure_general_flags", columnDefinition = "TEXT")
+    private String procedureGeneralFlags;
+
+    @Column(name = "procedure_advanced_flags", columnDefinition = "TEXT")
+    private String procedureAdvancedFlags;
+
+    @Column(name = "procedure_ventilation_flags", columnDefinition = "TEXT")
+    private String procedureVentilationFlags;
+
+    @Column(name = "procedure_other_text", length = 500)
+    private String procedureOtherText;
+
     @Column(name = "destination_label", length = 255)
     private String destinationLabel;
 
@@ -267,6 +336,52 @@ public class EmergencyAttendance {
     public void setCardiovascularFlags(String cardiovascularFlags) { this.cardiovascularFlags = cardiovascularFlags; }
     public String getChiefComplaint() { return chiefComplaint; }
     public void setChiefComplaint(String chiefComplaint) { this.chiefComplaint = chiefComplaint; }
+    public String getRequesterName() { return requesterName; }
+    public void setRequesterName(String requesterName) { this.requesterName = requesterName; }
+    public String getRequesterPhone() { return requesterPhone; }
+    public void setRequesterPhone(String requesterPhone) { this.requesterPhone = requesterPhone; }
+    public String getRequesterRelationship() { return requesterRelationship; }
+    public void setRequesterRelationship(String requesterRelationship) { this.requesterRelationship = requesterRelationship; }
+    public String getDoctorName() { return doctorName; }
+    public void setDoctorName(String doctorName) { this.doctorName = doctorName; }
+    public String getDoctorCrm() { return doctorCrm; }
+    public void setDoctorCrm(String doctorCrm) { this.doctorCrm = doctorCrm; }
+    public String getRegulatorName() { return regulatorName; }
+    public void setRegulatorName(String regulatorName) { this.regulatorName = regulatorName; }
+    public String getRegulatorContact() { return regulatorContact; }
+    public void setRegulatorContact(String regulatorContact) { this.regulatorContact = regulatorContact; }
+    public String getDigestiveFlags() { return digestiveFlags; }
+    public void setDigestiveFlags(String digestiveFlags) { this.digestiveFlags = digestiveFlags; }
+    public String getUrinaryFlags() { return urinaryFlags; }
+    public void setUrinaryFlags(String urinaryFlags) { this.urinaryFlags = urinaryFlags; }
+    public String getChiefComplaintFlags() { return chiefComplaintFlags; }
+    public void setChiefComplaintFlags(String chiefComplaintFlags) { this.chiefComplaintFlags = chiefComplaintFlags; }
+    public String getChiefComplaintDescription() { return chiefComplaintDescription; }
+    public void setChiefComplaintDescription(String chiefComplaintDescription) { this.chiefComplaintDescription = chiefComplaintDescription; }
+    public String getDiagnosisFlags() { return diagnosisFlags; }
+    public void setDiagnosisFlags(String diagnosisFlags) { this.diagnosisFlags = diagnosisFlags; }
+    public String getDiagnosisOther() { return diagnosisOther; }
+    public void setDiagnosisOther(String diagnosisOther) { this.diagnosisOther = diagnosisOther; }
+    public String getInterventions() { return interventions; }
+    public void setInterventions(String interventions) { this.interventions = interventions; }
+    public String getNursingEvolution() { return nursingEvolution; }
+    public void setNursingEvolution(String nursingEvolution) { this.nursingEvolution = nursingEvolution; }
+    public Boolean getHasPatientBelongings() { return hasPatientBelongings; }
+    public void setHasPatientBelongings(Boolean hasPatientBelongings) { this.hasPatientBelongings = hasPatientBelongings; }
+    public String getPatientBelongingsDescription() { return patientBelongingsDescription; }
+    public void setPatientBelongingsDescription(String patientBelongingsDescription) { this.patientBelongingsDescription = patientBelongingsDescription; }
+    public String getProcedureRespiratoryFlags() { return procedureRespiratoryFlags; }
+    public void setProcedureRespiratoryFlags(String procedureRespiratoryFlags) { this.procedureRespiratoryFlags = procedureRespiratoryFlags; }
+    public String getProcedureVenousFlags() { return procedureVenousFlags; }
+    public void setProcedureVenousFlags(String procedureVenousFlags) { this.procedureVenousFlags = procedureVenousFlags; }
+    public String getProcedureGeneralFlags() { return procedureGeneralFlags; }
+    public void setProcedureGeneralFlags(String procedureGeneralFlags) { this.procedureGeneralFlags = procedureGeneralFlags; }
+    public String getProcedureAdvancedFlags() { return procedureAdvancedFlags; }
+    public void setProcedureAdvancedFlags(String procedureAdvancedFlags) { this.procedureAdvancedFlags = procedureAdvancedFlags; }
+    public String getProcedureVentilationFlags() { return procedureVentilationFlags; }
+    public void setProcedureVentilationFlags(String procedureVentilationFlags) { this.procedureVentilationFlags = procedureVentilationFlags; }
+    public String getProcedureOtherText() { return procedureOtherText; }
+    public void setProcedureOtherText(String procedureOtherText) { this.procedureOtherText = procedureOtherText; }
     public String getDestinationLabel() { return destinationLabel; }
     public void setDestinationLabel(String destinationLabel) { this.destinationLabel = destinationLabel; }
     public String getDestinationOther() { return destinationOther; }

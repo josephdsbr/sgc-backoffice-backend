@@ -1,5 +1,6 @@
 package com.neat.sgcbackofficebackend.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
@@ -41,6 +42,30 @@ public record UpdateEmergencyAttendanceRequest(
         List<String> respiratoryFlags,
         List<String> cardiovascularFlags,
         String chiefComplaint,
+        @Size(max = 255) String requesterName,
+        @Size(max = 30) String requesterPhone,
+        @Size(max = 120) String requesterRelationship,
+        @Size(max = 255) String doctorName,
+        @Size(max = 50) String doctorCrm,
+        @Size(max = 255) String regulatorName,
+        @Size(max = 120) String regulatorContact,
+        List<String> digestiveFlags,
+        List<String> urinaryFlags,
+        List<String> chiefComplaintFlags,
+        String chiefComplaintDescription,
+        List<@Valid TherapeuticGuidelineRequest> therapeuticGuidelines,
+        List<String> diagnosisFlags,
+        @Size(max = 500) String diagnosisOther,
+        String interventions,
+        String nursingEvolution,
+        Boolean hasPatientBelongings,
+        @Size(max = 500) String patientBelongingsDescription,
+        List<String> procedureRespiratoryFlags,
+        List<String> procedureVenousFlags,
+        List<String> procedureGeneralFlags,
+        List<String> procedureAdvancedFlags,
+        List<String> procedureVentilationFlags,
+        @Size(max = 500) String procedureOtherText,
         @Size(max = 255) String destinationLabel,
         @Size(max = 255) String destinationOther,
         String notes,

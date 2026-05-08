@@ -81,7 +81,7 @@ public class EmergencyAttendanceController {
     @Operation(summary = "Atualizar dados da ficha emergencial")
     public ResponseEntity<EmergencyAttendanceDTO> update(
             @PathVariable UUID id,
-            @RequestBody UpdateEmergencyAttendanceRequest request,
+            @Valid @RequestBody UpdateEmergencyAttendanceRequest request,
             HttpServletRequest httpServletRequest
     ) {
         JwtPrincipal principal = SecurityUtils.requireCurrentUser();

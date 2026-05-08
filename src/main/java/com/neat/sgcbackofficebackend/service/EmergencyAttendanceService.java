@@ -10,7 +10,9 @@ import com.neat.sgcbackofficebackend.dto.EmergencyMediaContent;
 import com.neat.sgcbackofficebackend.dto.EmergencyMediaDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyProcedureDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyReviewRequest;
+import com.neat.sgcbackofficebackend.dto.EmergencyTherapeuticGuidelineDTO;
 import com.neat.sgcbackofficebackend.dto.EmergencyVitalSignDTO;
+import com.neat.sgcbackofficebackend.dto.TherapeuticGuidelineRequest;
 import com.neat.sgcbackofficebackend.dto.UpdateEmergencyAttendanceRequest;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.EmergencyAttendance;
@@ -22,6 +24,7 @@ import com.neat.sgcbackofficebackend.entity.EmergencyMediaMoment;
 import com.neat.sgcbackofficebackend.entity.EmergencyProcedureRecord;
 import com.neat.sgcbackofficebackend.entity.EmergencyReviewDecision;
 import com.neat.sgcbackofficebackend.entity.EmergencySeverity;
+import com.neat.sgcbackofficebackend.entity.EmergencyTherapeuticGuideline;
 import com.neat.sgcbackofficebackend.entity.EmergencyVitalSign;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
@@ -30,6 +33,7 @@ import com.neat.sgcbackofficebackend.repository.EmergencyAttendanceRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyAttendanceMediaRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyAuditEventRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyProcedureRecordRepository;
+import com.neat.sgcbackofficebackend.repository.EmergencyTherapeuticGuidelineRepository;
 import com.neat.sgcbackofficebackend.repository.EmergencyVitalSignRepository;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
 import com.neat.sgcbackofficebackend.security.JwtPrincipal;
@@ -63,6 +67,7 @@ public class EmergencyAttendanceService {
     private final EmergencyAttendanceMediaRepository emergencyAttendanceMediaRepository;
     private final EmergencyVitalSignRepository emergencyVitalSignRepository;
     private final EmergencyProcedureRecordRepository emergencyProcedureRecordRepository;
+    private final EmergencyTherapeuticGuidelineRepository emergencyTherapeuticGuidelineRepository;
     private final EmergencyAuditEventRepository emergencyAuditEventRepository;
     private final BeneficiaryRepository beneficiaryRepository;
     private final UserRepository userRepository;
@@ -73,6 +78,7 @@ public class EmergencyAttendanceService {
             EmergencyAttendanceMediaRepository emergencyAttendanceMediaRepository,
             EmergencyVitalSignRepository emergencyVitalSignRepository,
             EmergencyProcedureRecordRepository emergencyProcedureRecordRepository,
+            EmergencyTherapeuticGuidelineRepository emergencyTherapeuticGuidelineRepository,
             EmergencyAuditEventRepository emergencyAuditEventRepository,
             BeneficiaryRepository beneficiaryRepository,
             UserRepository userRepository,
@@ -82,6 +88,7 @@ public class EmergencyAttendanceService {
         this.emergencyAttendanceMediaRepository = emergencyAttendanceMediaRepository;
         this.emergencyVitalSignRepository = emergencyVitalSignRepository;
         this.emergencyProcedureRecordRepository = emergencyProcedureRecordRepository;
+        this.emergencyTherapeuticGuidelineRepository = emergencyTherapeuticGuidelineRepository;
         this.emergencyAuditEventRepository = emergencyAuditEventRepository;
         this.beneficiaryRepository = beneficiaryRepository;
         this.userRepository = userRepository;
@@ -105,11 +112,19 @@ public class EmergencyAttendanceService {
                 request.antecedentFlags(), request.presumedSeverity(), request.localAssessmentFlags(),
                 request.confirmedSeverity(), request.consciousnessFlags(), request.motorFunctionFlags(),
                 request.skinMucosaFlags(), request.respiratoryFlags(), request.cardiovascularFlags(),
-                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes(),
+                request.chiefComplaint(), request.requesterName(), request.requesterPhone(), request.requesterRelationship(),
+                request.doctorName(), request.doctorCrm(), request.regulatorName(), request.regulatorContact(),
+                request.digestiveFlags(), request.urinaryFlags(), request.chiefComplaintFlags(), request.chiefComplaintDescription(),
+                request.diagnosisFlags(), request.diagnosisOther(), request.interventions(), request.nursingEvolution(),
+                request.hasPatientBelongings(), request.patientBelongingsDescription(),
+                request.procedureRespiratoryFlags(), request.procedureVenousFlags(), request.procedureGeneralFlags(),
+                request.procedureAdvancedFlags(), request.procedureVentilationFlags(), request.procedureOtherText(),
+                request.destinationLabel(), request.destinationOther(), request.notes(),
                 request.releasedOnScene(), request.refusedRemoval(), request.refusedCare());
         attendance.setCreatedBy(actor);
         attendance.setLastUpdatedBy(actor);
         attendance = emergencyAttendanceRepository.save(attendance);
+        appendTherapeuticGuidelines(attendance, request.therapeuticGuidelines());
 
         saveAudit(attendance, actor, EmergencyAuditAction.CREATED, "Emergency attendance created", ipAddress, userAgent);
         return toDto(attendance);
@@ -164,11 +179,19 @@ public class EmergencyAttendanceService {
                 request.antecedentFlags(), request.presumedSeverity(), request.localAssessmentFlags(),
                 request.confirmedSeverity(), request.consciousnessFlags(), request.motorFunctionFlags(),
                 request.skinMucosaFlags(), request.respiratoryFlags(), request.cardiovascularFlags(),
-                request.chiefComplaint(), request.destinationLabel(), request.destinationOther(), request.notes(),
+                request.chiefComplaint(), request.requesterName(), request.requesterPhone(), request.requesterRelationship(),
+                request.doctorName(), request.doctorCrm(), request.regulatorName(), request.regulatorContact(),
+                request.digestiveFlags(), request.urinaryFlags(), request.chiefComplaintFlags(), request.chiefComplaintDescription(),
+                request.diagnosisFlags(), request.diagnosisOther(), request.interventions(), request.nursingEvolution(),
+                request.hasPatientBelongings(), request.patientBelongingsDescription(),
+                request.procedureRespiratoryFlags(), request.procedureVenousFlags(), request.procedureGeneralFlags(),
+                request.procedureAdvancedFlags(), request.procedureVentilationFlags(), request.procedureOtherText(),
+                request.destinationLabel(), request.destinationOther(), request.notes(),
                 request.releasedOnScene(), request.refusedRemoval(), request.refusedCare());
         validateRefusalEvidenceOnUpdate(attendance, request.refusedRemoval(), request.refusedCare());
         attendance.setLastUpdatedBy(actor);
         attendance = emergencyAttendanceRepository.save(attendance);
+        appendTherapeuticGuidelines(attendance, request.therapeuticGuidelines());
 
         saveAudit(attendance, actor, EmergencyAuditAction.UPDATED, "Emergency attendance updated", ipAddress, userAgent);
         return toDto(attendance);
@@ -541,6 +564,29 @@ public class EmergencyAttendanceService {
             List<String> respiratoryFlags,
             List<String> cardiovascularFlags,
             String chiefComplaint,
+            String requesterName,
+            String requesterPhone,
+            String requesterRelationship,
+            String doctorName,
+            String doctorCrm,
+            String regulatorName,
+            String regulatorContact,
+            List<String> digestiveFlags,
+            List<String> urinaryFlags,
+            List<String> chiefComplaintFlags,
+            String chiefComplaintDescription,
+            List<String> diagnosisFlags,
+            String diagnosisOther,
+            String interventions,
+            String nursingEvolution,
+            Boolean hasPatientBelongings,
+            String patientBelongingsDescription,
+            List<String> procedureRespiratoryFlags,
+            List<String> procedureVenousFlags,
+            List<String> procedureGeneralFlags,
+            List<String> procedureAdvancedFlags,
+            List<String> procedureVentilationFlags,
+            String procedureOtherText,
             String destinationLabel,
             String destinationOther,
             String notes,
@@ -582,12 +628,64 @@ public class EmergencyAttendanceService {
         if (respiratoryFlags != null) attendance.setRespiratoryFlags(joinFlags(respiratoryFlags));
         if (cardiovascularFlags != null) attendance.setCardiovascularFlags(joinFlags(cardiovascularFlags));
         if (chiefComplaint != null) attendance.setChiefComplaint(trimToNull(chiefComplaint));
+        if (requesterName != null) attendance.setRequesterName(trimToNull(requesterName));
+        if (requesterPhone != null) attendance.setRequesterPhone(trimToNull(requesterPhone));
+        if (requesterRelationship != null) attendance.setRequesterRelationship(trimToNull(requesterRelationship));
+        if (doctorName != null) attendance.setDoctorName(trimToNull(doctorName));
+        if (doctorCrm != null) attendance.setDoctorCrm(trimToNull(doctorCrm));
+        if (regulatorName != null) attendance.setRegulatorName(trimToNull(regulatorName));
+        if (regulatorContact != null) attendance.setRegulatorContact(trimToNull(regulatorContact));
+        if (digestiveFlags != null) attendance.setDigestiveFlags(joinFlags(digestiveFlags));
+        if (urinaryFlags != null) attendance.setUrinaryFlags(joinFlags(urinaryFlags));
+        if (chiefComplaintFlags != null) attendance.setChiefComplaintFlags(joinFlags(chiefComplaintFlags));
+        if (chiefComplaintDescription != null) attendance.setChiefComplaintDescription(trimToNull(chiefComplaintDescription));
+        if (diagnosisFlags != null) attendance.setDiagnosisFlags(joinFlags(diagnosisFlags));
+        if (diagnosisOther != null) attendance.setDiagnosisOther(trimToNull(diagnosisOther));
+        if (interventions != null) attendance.setInterventions(trimToNull(interventions));
+        if (nursingEvolution != null) attendance.setNursingEvolution(trimToNull(nursingEvolution));
+        if (hasPatientBelongings != null) attendance.setHasPatientBelongings(hasPatientBelongings);
+        if (patientBelongingsDescription != null) attendance.setPatientBelongingsDescription(trimToNull(patientBelongingsDescription));
+        if (procedureRespiratoryFlags != null) attendance.setProcedureRespiratoryFlags(joinFlags(procedureRespiratoryFlags));
+        if (procedureVenousFlags != null) attendance.setProcedureVenousFlags(joinFlags(procedureVenousFlags));
+        if (procedureGeneralFlags != null) attendance.setProcedureGeneralFlags(joinFlags(procedureGeneralFlags));
+        if (procedureAdvancedFlags != null) attendance.setProcedureAdvancedFlags(joinFlags(procedureAdvancedFlags));
+        if (procedureVentilationFlags != null) attendance.setProcedureVentilationFlags(joinFlags(procedureVentilationFlags));
+        if (procedureOtherText != null) attendance.setProcedureOtherText(trimToNull(procedureOtherText));
         if (destinationLabel != null) attendance.setDestinationLabel(trimToNull(destinationLabel));
         if (destinationOther != null) attendance.setDestinationOther(trimToNull(destinationOther));
         if (notes != null) attendance.setNotes(trimToNull(notes));
         if (releasedOnScene != null) attendance.setReleasedOnScene(releasedOnScene);
         if (refusedRemoval != null) attendance.setRefusedRemoval(refusedRemoval);
         if (refusedCare != null) attendance.setRefusedCare(refusedCare);
+    }
+
+    private void appendTherapeuticGuidelines(EmergencyAttendance attendance, List<TherapeuticGuidelineRequest> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        for (TherapeuticGuidelineRequest item : items) {
+            if (isTherapeuticGuidelineBlank(item)) {
+                continue;
+            }
+            EmergencyTherapeuticGuideline row = new EmergencyTherapeuticGuideline();
+            row.setAttendance(attendance);
+            row.setFluidType(trimToNull(item.fluidType()));
+            row.setVolume(trimToNull(item.volume()));
+            row.setDose(trimToNull(item.dose()));
+            row.setMedication(trimToNull(item.medication()));
+            row.setRoute(trimToNull(item.route()));
+            row.setSchedule(trimToNull(item.schedule()));
+            emergencyTherapeuticGuidelineRepository.save(row);
+        }
+    }
+
+    private static boolean isTherapeuticGuidelineBlank(TherapeuticGuidelineRequest item) {
+        return trimToNull(item.fluidType()) == null
+                && trimToNull(item.volume()) == null
+                && trimToNull(item.dose()) == null
+                && trimToNull(item.medication()) == null
+                && trimToNull(item.route()) == null
+                && trimToNull(item.schedule()) == null;
     }
 
     private EmergencyAttendanceDTO toDto(EmergencyAttendance attendance) {
@@ -634,6 +732,21 @@ public class EmergencyAttendanceService {
 
         List<EmergencyMediaDTO> media = emergencyAttendanceMediaRepository.findMediaMetadataByAttendanceId(attendance.getId());
 
+        List<EmergencyTherapeuticGuidelineDTO> therapeuticGuidelines = emergencyTherapeuticGuidelineRepository
+                .findByAttendance_IdOrderByCreatedAtAsc(attendance.getId())
+                .stream()
+                .map(g -> new EmergencyTherapeuticGuidelineDTO(
+                        g.getId(),
+                        g.getFluidType(),
+                        g.getVolume(),
+                        g.getDose(),
+                        g.getMedication(),
+                        g.getRoute(),
+                        g.getSchedule(),
+                        g.getCreatedAt()
+                ))
+                .toList();
+
         return new EmergencyAttendanceDTO(
                 attendance.getId(),
                 attendance.getOccurrenceNumber(),
@@ -672,6 +785,30 @@ public class EmergencyAttendanceService {
                 splitFlags(attendance.getRespiratoryFlags()),
                 splitFlags(attendance.getCardiovascularFlags()),
                 attendance.getChiefComplaint(),
+                attendance.getRequesterName(),
+                attendance.getRequesterPhone(),
+                attendance.getRequesterRelationship(),
+                attendance.getDoctorName(),
+                attendance.getDoctorCrm(),
+                attendance.getRegulatorName(),
+                attendance.getRegulatorContact(),
+                splitFlags(attendance.getDigestiveFlags()),
+                splitFlags(attendance.getUrinaryFlags()),
+                splitFlags(attendance.getChiefComplaintFlags()),
+                attendance.getChiefComplaintDescription(),
+                therapeuticGuidelines,
+                splitFlags(attendance.getDiagnosisFlags()),
+                attendance.getDiagnosisOther(),
+                attendance.getInterventions(),
+                attendance.getNursingEvolution(),
+                attendance.getHasPatientBelongings(),
+                attendance.getPatientBelongingsDescription(),
+                splitFlags(attendance.getProcedureRespiratoryFlags()),
+                splitFlags(attendance.getProcedureVenousFlags()),
+                splitFlags(attendance.getProcedureGeneralFlags()),
+                splitFlags(attendance.getProcedureAdvancedFlags()),
+                splitFlags(attendance.getProcedureVentilationFlags()),
+                attendance.getProcedureOtherText(),
                 attendance.getDestinationLabel(),
                 attendance.getDestinationOther(),
                 attendance.getNotes(),
