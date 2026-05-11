@@ -24,6 +24,8 @@ import java.util.UUID;
 
 @Service
 public class DataDictionaryService {
+    private static final String CONTEXT_AUTH = "AUTH";
+    private static final String CONTEXT_COMMON = "COMMON";
 
     private final DataDictionaryEntryRepository entryRepository;
     private final DataDictionaryTranslationRepository translationRepository;
@@ -64,6 +66,15 @@ public class DataDictionaryService {
 
         List<DataDictionaryPublicItemDTO> out = new ArrayList<>();
         for (DataDictionaryEntry entry : entries) {
+            // Public dictionary is consumed in the login flow; keep only auth/common labels.
+            String entryContext = trimToNull(entry.getContext());
+            if (entryContext == null) {
+                continue;
+            }
+            String normalizedContext = entryContext.toUpperCase();
+            if (!CONTEXT_AUTH.equals(normalizedContext) && !CONTEXT_COMMON.equals(normalizedContext)) {
+                continue;
+            }
             DataDictionaryTranslation resolved = resolveWithFallback(
                     translationByEntry.getOrDefault(entry.getId(), Map.of()),
                     candidateLocales
