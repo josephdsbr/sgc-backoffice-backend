@@ -31,6 +31,21 @@ O login na API de autenticação é o campo **login** (não necessariamente o e-
 
 ---
 
+## Exemplo com acompanhante (sem liminar)
+
+| Campo | Valor |
+|-------|--------|
+| Beneficiária | Luciana Ferreira — CPF `44455566677`, cartão `CART004` |
+| Atendimento (id fixo seed) | `b3000001-0000-4000-8000-000000000001` |
+| `hasCompanion` | `true` |
+| `injunctionId` | *(nulo — sem liminar)* |
+| `attendanceType` | `OPERATOR` |
+| Empresa / profissional | Clínica Médica / Dr. Roberto Silva |
+
+Script: [`V40__seed_local_attendance_companion_without_injunction.sql`](../src/main/resources/db/seed/V40__seed_local_attendance_companion_without_injunction.sql) (profile `local`).
+
+---
+
 ## Origem no código
 
 - Usuários e hash BCrypt: [`V10__seed_local_data.sql`](../src/main/resources/db/seed/V10__seed_local_data.sql), [`V29__seed_local_emergency_company.sql`](../src/main/resources/db/seed/V29__seed_local_emergency_company.sql)
