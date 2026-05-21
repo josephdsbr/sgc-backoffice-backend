@@ -150,8 +150,12 @@ public class BeneficiaryService {
 
     @Transactional(readOnly = true)
     public BeneficiaryWithInjunctionsDTO getByCardNumber(String cardNumber) {
-        Beneficiary beneficiary = beneficiaryRepository.findFirstByCardNumber(cardNumber)
-                .orElseThrow(() -> new ResourceNotFoundException("Beneficiary", cardNumber));
+        String normalized = cardNumber != null ? cardNumber.trim() : "";
+        if (normalized.isEmpty()) {
+            throw new IllegalArgumentException("cardNumber is required");
+        }
+        Beneficiary beneficiary = beneficiaryRepository.findFirstByCardNumber(normalized)
+                .orElseThrow(() -> new ResourceNotFoundException("Beneficiary", normalized));
         List<Injunction> injunctions = injunctionRepository.findByBeneficiary_Id(beneficiary.getId());
         return new BeneficiaryWithInjunctionsDTO(
                 toDTO(beneficiary),

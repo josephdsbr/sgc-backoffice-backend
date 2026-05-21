@@ -35,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -138,6 +139,18 @@ class BeneficiaryServiceTest {
 
         assertThat(result.injunctions()).isEmpty();
         assertThat(result.beneficiary().cardNumber()).isEqualTo("CARD-001");
+    }
+
+    @Test
+    void getByCardNumber_trimsWhitespace() {
+        UUID beneficiaryId = UUID.randomUUID();
+        Beneficiary beneficiary = mockBeneficiaryForDto(beneficiaryId, "CART004");
+        when(beneficiaryRepository.findFirstByCardNumber("CART004")).thenReturn(Optional.of(beneficiary));
+        when(injunctionRepository.findByBeneficiary_Id(beneficiaryId)).thenReturn(List.of());
+
+        beneficiaryService.getByCardNumber("  CART004  ");
+
+        verify(beneficiaryRepository).findFirstByCardNumber("CART004");
     }
 
     @Test
