@@ -26,7 +26,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Login", description = "Autentica com companyId, login e senha; retorna JWT expirável")
+    @Operation(
+            summary = "Login",
+            description = "Autentica com companyId, login e senha. O JWT inclui claims role (legado) e permissions (string[], união dos grupos ativos do usuário) para o menu do front."
+    )
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = authService.login(
                 request.companyId(),

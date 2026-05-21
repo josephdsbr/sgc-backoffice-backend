@@ -38,6 +38,8 @@ ER completo: `docs/database-uml.md`.
 - `V10__seed_local_data.sql` — base operadora/clínica/usuários
 - `V14`, `V20`, `V29`, `V31`, `V32`, `V33`, `V40`, `V43` — profissionais, indicadores, emergência, roles, demos locais
 - `V42` (migration) — médicos da Rede Conveniada Liminar (`11222333000181`)
+- `V44` — tabelas RBAC + catálogo `menu.*`
+- `V45` — grupos padrão Administrativo/Atendimento/Emergência + vínculo users por role
 
 ## Reparo Flyway
 

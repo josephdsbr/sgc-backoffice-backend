@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -71,8 +72,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UUID companyId = UUID.fromString(claims.get("companyId", String.class));
             String roleStr = claims.get("role", String.class);
             UserRole role = roleStr != null ? UserRole.valueOf(roleStr) : UserRole.PROVIDER;
+            List<String> permissions = parsePermissionsClaim(claims);
 
-            JwtPrincipal principal = new JwtPrincipal(userId, login, companyId, role);
+            JwtPrincipal principal = new JwtPrincipal(userId, login, companyId, role, permissions);
             String authority = "ROLE_" + role.name();
             var authentication = new UsernamePasswordAuthenticationToken(
                     principal,
@@ -87,5 +89,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             response.setContentType("application/json");
             response.getWriter().write("{\"message\":\"Invalid or expired token\"}");
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> parsePermissionsClaim(Claims claims) {
+        Object raw = claims.get("permissions");
+        if (raw == null) {
+            return List.of();
+        }
+        if (raw instanceof List<?> list) {
+            List<String> result = new ArrayList<>();
+            for (Object item : list) {
+                if (item != null) {
+                    result.add(item.toString());
+                }
+            }
+            return List.copyOf(result);
+        }
+        return List.of();
     }
 }

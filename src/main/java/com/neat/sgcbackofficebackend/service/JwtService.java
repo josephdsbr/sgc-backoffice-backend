@@ -11,6 +11,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -27,16 +28,24 @@ public class JwtService {
     /**
      * Gera um JWT com subject = userId, claims login, companyId e role; expira em expirationMinutes.
      */
-    public TokenResult generateToken(UUID userId, String login, UUID companyId, UserRole role) {
+    public TokenResult generateToken(
+            UUID userId,
+            String login,
+            UUID companyId,
+            UserRole role,
+            List<String> permissions
+    ) {
         int minutes = jwtProperties.getExpirationMinutes();
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(minutes * 60L);
+        List<String> permissionList = permissions != null ? permissions : List.of();
 
         String token = Jwts.builder()
                 .subject(userId.toString())
                 .claim("login", login)
                 .claim("companyId", companyId.toString())
                 .claim("role", role != null ? role.name() : UserRole.PROVIDER.name())
+                .claim("permissions", permissionList)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(key)

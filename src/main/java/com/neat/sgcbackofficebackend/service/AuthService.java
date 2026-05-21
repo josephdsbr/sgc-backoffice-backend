@@ -21,11 +21,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final UserPermissionService userPermissionService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            UserPermissionService userPermissionService
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.userPermissionService = userPermissionService;
     }
 
     /**
@@ -33,7 +40,7 @@ public class AuthService {
      */
     @Transactional(readOnly = true)
     public LoginResponse login(UUID companyId, String login, String password) {
-        User user = userRepository.findByLoginAndCompany_Id(login, companyId)
+        User user = userRepository.findByLoginAndCompany_IdWithAccessGroups(login, companyId)
                 .orElseThrow(() -> new InvalidCredentialsException());
 
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
@@ -41,11 +48,13 @@ public class AuthService {
         }
 
         UserRole role = user.getRole() != null ? user.getRole() : UserRole.PROVIDER;
+        var permissionCodes = userPermissionService.resolvePermissionCodes(user);
         JwtService.TokenResult result = jwtService.generateToken(
                 user.getId(),
                 user.getLogin(),
                 user.getCompany().getId(),
-                role
+                role,
+                permissionCodes
         );
 
         return new LoginResponse(

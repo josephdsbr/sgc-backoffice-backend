@@ -29,6 +29,8 @@ Demais rotas `/api/**` exigem `Authorization: Bearer <token>`.
 | AuthController | `/auth` |
 | CompanyController | `/companies` |
 | UserController | `/users` |
+| PermissionController | `/permissions` |
+| AccessGroupController | `/access-groups` |
 | AttendanceController | `/attendances` |
 | EmergencyAttendanceController | `/emergency` |
 | BeneficiaryController | `/beneficiaries` |

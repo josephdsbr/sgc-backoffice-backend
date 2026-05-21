@@ -32,7 +32,14 @@ Usados no upload de fotos e validação de pré-requisitos no `AttendanceService
 
 ## JWT
 
-Claims usados pelo filtro: user id, login, company id, role. Front deve enviar Bearer em chamadas autenticadas.
+Claims usados pelo filtro: user id, login, company id, role (legado), **permissions** (`string[]`, união dos grupos ativos). Menu do front usa só `permissions`; `role` permanece para auditoria e `@PreAuthorize` legado.
+
+## RBAC
+
+- `GET /api/permissions` — catálogo `menu.*`
+- CRUD `/api/access-groups` — body com `permissionCodes[]`; DELETE = soft delete + auditoria
+- `POST/PUT /api/users` — body com `groupIds[]`
+- Grupos padrão (migration V45): Administrativo padrão, Atendimento padrão, Emergência padrão
 
 ## O que atualizar junto com mudança de domínio
 
