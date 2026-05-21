@@ -14,7 +14,9 @@ Documento para envio a usuários que vão testar o sistema com os **dados criado
 |-------------------------|-------------|----------------|
 | Operadora Saúde         | Operadora   | `12345678000195` |
 | Clínica Médica          | Prestadora  | `98765432000111` |
-| SAMU Base Central       | Prestadora  | `11222333000181` |
+| SAMU Base Central / Rede Conveniada Liminar | Prestadora  | `11222333000181` |
+
+**Profissionais (Rede Liminar, `GET /api/professionals?companyId=b0000001-0000-4000-8000-000000000003`):** Dr. Paulo Nascimento, Dra. Juliana Moura, Dr. Ricardo Alves — migration `V42`.
 
 ---
 

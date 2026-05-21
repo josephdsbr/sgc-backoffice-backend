@@ -36,7 +36,8 @@ ER completo: `docs/database-uml.md`.
 ## Seeds existentes (local)
 
 - `V10__seed_local_data.sql` — base operadora/clínica/usuários
-- `V14`, `V20`, `V29`, `V31`, `V32`, `V33`, `V40` — profissionais, indicadores, emergência, roles, atendimento com acompanhante sem liminar
+- `V14`, `V20`, `V29`, `V31`, `V32`, `V33`, `V40`, `V43` — profissionais, indicadores, emergência, roles, demos locais
+- `V42` (migration) — médicos da Rede Conveniada Liminar (`11222333000181`)
 
 ## Reparo Flyway
 
