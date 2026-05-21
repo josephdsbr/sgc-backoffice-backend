@@ -4,6 +4,7 @@ import com.neat.sgcbackofficebackend.dto.CreateAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.GeoPayload;
 import com.neat.sgcbackofficebackend.entity.Attendance;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceType;
 import com.neat.sgcbackofficebackend.entity.AttendanceValidationEvent;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
 import com.neat.sgcbackofficebackend.entity.Company;
@@ -149,7 +150,7 @@ class AttendanceServiceTest {
         when(attendanceValidationEventRepository.save(any(AttendanceValidationEvent.class))).thenReturn(savedEvent);
 
         CreateAttendanceRequest req = new CreateAttendanceRequest(
-                benId, profId, companyId, null, true, "loc", null, new GeoPayload(null, null)
+                benId, profId, companyId, AttendanceType.OPERATOR, null, true, "loc", null, new GeoPayload(null, null)
         );
 
         assertThatThrownBy(() -> attendanceService.create(req, principal, "127.0.0.1"))
@@ -230,12 +231,35 @@ class AttendanceServiceTest {
         when(attendancePhotoRepository.findPhotoMetadataByAttendanceId(any())).thenReturn(List.of());
 
         CreateAttendanceRequest req = new CreateAttendanceRequest(
-                benId, profId, companyId, null, true, "loc", null, new GeoPayload(null, null)
+                benId, profId, companyId, AttendanceType.HOMECARE, null, true, "loc", null, new GeoPayload(null, null)
         );
 
         assertThat(attendanceService.create(req, principal, "127.0.0.1").validationEvents()).hasSize(1);
+        assertThat(saved.get().getAttendanceType()).isEqualTo(AttendanceType.HOMECARE);
 
         verify(attendanceValidationEventRepository).save(any(AttendanceValidationEvent.class));
         verify(attendanceGeoEventRepository).save(any());
+    }
+
+    @Test
+    void create_injunctionTypeWithoutInjunctionId_throwsValidationException() {
+        UUID companyId = ((JwtPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).companyId();
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER);
+
+        CreateAttendanceRequest req = new CreateAttendanceRequest(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                companyId,
+                AttendanceType.INJUNCTION,
+                null,
+                true,
+                null,
+                null,
+                null
+        );
+
+        assertThatThrownBy(() -> attendanceService.create(req, principal, "127.0.0.1"))
+                .isInstanceOf(AttendanceValidationException.class)
+                .hasMessageContaining("injunctionId");
     }
 }

@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.dto;
 
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceType;
 import com.neat.sgcbackofficebackend.entity.OperatorFinalDecision;
 
 import java.time.Instant;
@@ -10,6 +11,7 @@ import java.util.UUID;
 public record AttendanceDTO(
         UUID id,
         AttendanceStatus status,
+        AttendanceType attendanceType,
         UUID beneficiaryId,
         String beneficiaryName,
         String beneficiaryCardNumber,

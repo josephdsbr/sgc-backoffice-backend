@@ -31,6 +31,10 @@ public class Attendance {
     @Column(name = "status", nullable = false, length = 50)
     private AttendanceStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "attendance_type", nullable = false, length = 20)
+    private AttendanceType attendanceType;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "beneficiary_id", nullable = false)
     private Beneficiary beneficiary;
@@ -122,6 +126,8 @@ public class Attendance {
     public void setId(UUID id) { this.id = id; }
     public AttendanceStatus getStatus() { return status; }
     public void setStatus(AttendanceStatus status) { this.status = status; }
+    public AttendanceType getAttendanceType() { return attendanceType; }
+    public void setAttendanceType(AttendanceType attendanceType) { this.attendanceType = attendanceType; }
     public Beneficiary getBeneficiary() { return beneficiary; }
     public void setBeneficiary(Beneficiary beneficiary) { this.beneficiary = beneficiary; }
     public Professional getProfessional() { return professional; }

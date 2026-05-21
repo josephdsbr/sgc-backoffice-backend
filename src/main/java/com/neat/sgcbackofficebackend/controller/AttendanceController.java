@@ -9,6 +9,7 @@ import com.neat.sgcbackofficebackend.dto.FinishAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.GlossAttendanceRequest;
 import com.neat.sgcbackofficebackend.dto.StartAttendanceRequest;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceType;
 import com.neat.sgcbackofficebackend.entity.PhotoMoment;
 import com.neat.sgcbackofficebackend.entity.PhotoSubject;
 import com.neat.sgcbackofficebackend.security.JwtPrincipal;
@@ -67,10 +68,11 @@ public class AttendanceController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('OPERATOR','PROVIDER')")
-    @Operation(summary = "Listar atendimentos", description = "Filtros opcionais por id, beneficiário, procedimento (via liminar), intervalo de requestedAt e status. Operadora vê todas as empresas; prestador só a própria.")
+    @Operation(summary = "Listar atendimentos", description = "Filtros opcionais por id, beneficiário, procedimento (via liminar), attendanceType, intervalo de requestedAt e status. Operadora vê todas as empresas; prestador só a própria.")
     public ResponseEntity<Page<AttendanceDTO>> list(
             @PageableDefault(size = 20) Pageable pageable,
             @RequestParam(required = false) AttendanceStatus status,
+            @RequestParam(required = false) AttendanceType attendanceType,
             @RequestParam(required = false) UUID id,
             @RequestParam(required = false) UUID beneficiaryId,
             @RequestParam(required = false) UUID procedureId,
@@ -81,6 +83,7 @@ public class AttendanceController {
         return ResponseEntity.ok(attendanceService.list(
                 pageable,
                 status,
+                attendanceType,
                 principal,
                 companyIdHeader,
                 id,

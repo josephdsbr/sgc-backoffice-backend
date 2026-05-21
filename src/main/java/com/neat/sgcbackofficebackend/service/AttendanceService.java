@@ -20,6 +20,7 @@ import com.neat.sgcbackofficebackend.entity.AttendanceGlossReason;
 import com.neat.sgcbackofficebackend.entity.AttendanceGeoEvent;
 import com.neat.sgcbackofficebackend.entity.AttendancePhoto;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceType;
 import com.neat.sgcbackofficebackend.entity.AttendanceValidationEvent;
 import com.neat.sgcbackofficebackend.entity.Address;
 import com.neat.sgcbackofficebackend.entity.Beneficiary;
@@ -126,6 +127,11 @@ public class AttendanceService {
             throw new AccessDeniedException("companyId does not match token");
         }
 
+        AttendanceType attendanceType = request.attendanceType();
+        if (attendanceType == AttendanceType.INJUNCTION && request.injunctionId() == null) {
+            throw new AttendanceValidationException("injunctionId is required when attendanceType is INJUNCTION");
+        }
+
         Beneficiary beneficiary = beneficiaryRepository.findById(request.beneficiaryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Beneficiary", request.beneficiaryId()));
         Professional professional = professionalRepository.findById(request.professionalId())
@@ -151,6 +157,7 @@ public class AttendanceService {
 
         Attendance a = new Attendance();
         a.setStatus(AttendanceStatus.REQUESTED);
+        a.setAttendanceType(attendanceType);
         a.setBeneficiary(beneficiary);
         a.setProfessional(professional);
         a.setCompany(company);
@@ -198,6 +205,7 @@ public class AttendanceService {
     public Page<AttendanceDTO> list(
             Pageable pageable,
             AttendanceStatus status,
+            AttendanceType attendanceType,
             JwtPrincipal principal,
             UUID companyIdHeader,
             UUID attendanceId,
@@ -213,6 +221,7 @@ public class AttendanceService {
         Specification<Attendance> spec = AttendanceSpecifications.withFilters(
                 companyScope,
                 status,
+                attendanceType,
                 attendanceId,
                 beneficiaryId,
                 procedureId,
@@ -659,6 +668,7 @@ public class AttendanceService {
         return new AttendanceDTO(
                 a.getId(),
                 a.getStatus(),
+                a.getAttendanceType(),
                 a.getBeneficiary().getId(),
                 resolveBeneficiaryName(a.getBeneficiary()),
                 a.getBeneficiary().getCardNumber(),

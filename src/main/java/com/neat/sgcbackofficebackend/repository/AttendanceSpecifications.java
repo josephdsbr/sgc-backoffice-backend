@@ -2,6 +2,7 @@ package com.neat.sgcbackofficebackend.repository;
 
 import com.neat.sgcbackofficebackend.entity.Attendance;
 import com.neat.sgcbackofficebackend.entity.AttendanceStatus;
+import com.neat.sgcbackofficebackend.entity.AttendanceType;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -22,6 +23,7 @@ public final class AttendanceSpecifications {
     public static Specification<Attendance> withFilters(
             UUID companyId,
             AttendanceStatus status,
+            AttendanceType attendanceType,
             UUID attendanceId,
             UUID beneficiaryId,
             UUID procedureId,
@@ -36,6 +38,9 @@ public final class AttendanceSpecifications {
             }
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (attendanceType != null) {
+                predicates.add(cb.equal(root.get("attendanceType"), attendanceType));
             }
             if (attendanceId != null) {
                 predicates.add(cb.equal(root.get("id"), attendanceId));

@@ -1,5 +1,7 @@
 # SGC Backoffice Backend
 
+Desenvolvimento com agentes (Cursor): ver [AGENTS.md](AGENTS.md) e skills em [.cursor/skills/](.cursor/skills/).
+
 ## Pré-requisitos
 
 - Java 21

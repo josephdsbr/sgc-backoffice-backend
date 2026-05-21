@@ -4,6 +4,7 @@ import com.neat.sgcbackofficebackend.service.InvalidAttendanceStatusException;
 import com.neat.sgcbackofficebackend.service.InvalidCredentialsException;
 import com.neat.sgcbackofficebackend.service.AttendanceConflictException;
 import com.neat.sgcbackofficebackend.service.AttendancePrerequisiteException;
+import com.neat.sgcbackofficebackend.service.AttendanceValidationException;
 import com.neat.sgcbackofficebackend.service.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -68,6 +69,17 @@ public class RestExceptionHandler {
 
     @ExceptionHandler(AttendancePrerequisiteException.class)
     public ResponseEntity<Map<String, Object>> handleAttendancePrerequisite(AttendancePrerequisiteException ex, WebRequest request) {
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(Map.of(
+                        "message", ex.getMessage(),
+                        "path", request.getDescription(false).replace("uri=", ""),
+                        "timestamp", Instant.now().toString()
+                ));
+    }
+
+    @ExceptionHandler(AttendanceValidationException.class)
+    public ResponseEntity<Map<String, Object>> handleAttendanceValidation(AttendanceValidationException ex, WebRequest request) {
         return ResponseEntity
                 .status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .body(Map.of(
