@@ -78,7 +78,7 @@ class AttendanceServiceTest {
     @BeforeEach
     void setUp() {
         UUID companyIdForCtx = UUID.randomUUID();
-        JwtPrincipal ctxPrincipal = new JwtPrincipal(UUID.randomUUID(), "test", companyIdForCtx, UserRole.PROVIDER);
+        JwtPrincipal ctxPrincipal = new JwtPrincipal(UUID.randomUUID(), "test", companyIdForCtx, UserRole.PROVIDER, List.of());
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 ctxPrincipal,
                 null,
@@ -108,7 +108,7 @@ class AttendanceServiceTest {
         UUID companyId = ((JwtPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).companyId();
         UUID benId = UUID.randomUUID();
         UUID profId = UUID.randomUUID();
-        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER);
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER, List.of());
 
         Company company = mock(Company.class);
         when(company.getId()).thenReturn(companyId);
@@ -167,7 +167,7 @@ class AttendanceServiceTest {
         UUID companyId = ((JwtPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).companyId();
         UUID benId = UUID.randomUUID();
         UUID profId = UUID.randomUUID();
-        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER);
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER, List.of());
 
         Company company = mock(Company.class);
         when(company.getId()).thenReturn(companyId);
@@ -244,7 +244,7 @@ class AttendanceServiceTest {
     @Test
     void create_injunctionTypeWithoutInjunctionId_throwsValidationException() {
         UUID companyId = ((JwtPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).companyId();
-        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER);
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "u1", companyId, UserRole.PROVIDER, List.of());
 
         CreateAttendanceRequest req = new CreateAttendanceRequest(
                 UUID.randomUUID(),

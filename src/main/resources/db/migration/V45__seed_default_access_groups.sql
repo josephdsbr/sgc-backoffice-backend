@@ -1,9 +1,9 @@
 -- Grupos padrão RBAC e vínculo inicial de usuários por role (idempotente).
 
 INSERT INTO access_groups (id, name, operator, active) VALUES
-('g0000001-0000-4000-8000-000000000001', 'Administrativo padrão', true, true),
-('g0000001-0000-4000-8000-000000000002', 'Atendimento padrão', false, true),
-('g0000001-0000-4000-8000-000000000003', 'Emergência padrão', false, true)
+('a5000001-0000-4000-8000-000000000001', 'Administrativo padrão', true, true),
+('a5000001-0000-4000-8000-000000000002', 'Atendimento padrão', false, true),
+('a5000001-0000-4000-8000-000000000003', 'Emergência padrão', false, true)
 ON CONFLICT (name) DO UPDATE SET
     operator = EXCLUDED.operator,
     active = true,

@@ -29,11 +29,17 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private com.neat.sgcbackofficebackend.repository.CompanyRepository companyRepository;
+
+    @Mock
+    private AccessGroupService accessGroupService;
+
     private UserService userService;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, passwordEncoder);
+        userService = new UserService(userRepository, companyRepository, passwordEncoder, accessGroupService);
     }
 
     @Test
@@ -79,7 +85,7 @@ class UserServiceTest {
     @Test
     void getById_notFound_throwsResourceNotFound() {
         UUID id = UUID.randomUUID();
-        when(userRepository.findById(id)).thenReturn(Optional.empty());
+        when(userRepository.findByIdWithAccessGroups(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.getById(id))
                 .isInstanceOf(ResourceNotFoundException.class)

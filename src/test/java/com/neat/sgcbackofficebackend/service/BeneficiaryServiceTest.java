@@ -68,7 +68,7 @@ class BeneficiaryServiceTest {
 
     @Test
     void create_operator_savesAddressAndBeneficiary() {
-        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "op", null, UserRole.OPERATOR);
+        JwtPrincipal principal = new JwtPrincipal(UUID.randomUUID(), "op", null, UserRole.OPERATOR, List.of());
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 principal, null, List.of(new SimpleGrantedAuthority("ROLE_OPERATOR"))));
 

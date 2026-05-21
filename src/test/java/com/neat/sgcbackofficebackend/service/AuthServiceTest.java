@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,17 +37,20 @@ class AuthServiceTest {
     @Mock
     private JwtService jwtService;
 
+    @Mock
+    private UserPermissionService userPermissionService;
+
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(userRepository, passwordEncoder, jwtService);
+        authService = new AuthService(userRepository, passwordEncoder, jwtService, userPermissionService);
     }
 
     @Test
     void login_userNotFound_throwsInvalidCredentials() {
         UUID companyId = UUID.randomUUID();
-        when(userRepository.findByLoginAndCompany_Id("user", companyId)).thenReturn(Optional.empty());
+        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.login(companyId, "user", "secret"))
                 .isInstanceOf(InvalidCredentialsException.class);
@@ -59,7 +63,7 @@ class AuthServiceTest {
         UUID companyId = UUID.randomUUID();
         User user = org.mockito.Mockito.mock(User.class);
         when(user.getPasswordHash()).thenReturn("stored-hash");
-        when(userRepository.findByLoginAndCompany_Id("user", companyId)).thenReturn(Optional.of(user));
+        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong", "stored-hash")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.login(companyId, "user", "wrong"))
@@ -103,9 +107,11 @@ class AuthServiceTest {
         when(company.getLegalName()).thenReturn("Operadora Teste");
         when(user.getRole()).thenReturn(UserRole.PROVIDER);
 
-        when(userRepository.findByLoginAndCompany_Id("user", companyId)).thenReturn(Optional.of(user));
+        List<String> permissions = List.of("menu.atendimento.operadora", "menu.atendimentos.historico");
+        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("secret", "stored-hash")).thenReturn(true);
-        when(jwtService.generateToken(userId, "user", companyId, UserRole.PROVIDER))
+        when(userPermissionService.resolvePermissionCodes(user)).thenReturn(permissions);
+        when(jwtService.generateToken(userId, "user", companyId, UserRole.PROVIDER, permissions))
                 .thenReturn(new JwtService.TokenResult("jwt-token-value", expiresAt));
 
         LoginResponse response = authService.login(companyId, "user", "secret");
@@ -128,6 +134,7 @@ class AuthServiceTest {
         assertThat(response.company().address().id()).isEqualTo(addressId);
         assertThat(response.company().address().postalCode()).isEqualTo("01310100");
         assertThat(response.company().address().street()).isEqualTo("Av. Paulista");
-        verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER));
+        verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER), eq(permissions));
+        verify(userPermissionService).resolvePermissionCodes(user);
     }
 }

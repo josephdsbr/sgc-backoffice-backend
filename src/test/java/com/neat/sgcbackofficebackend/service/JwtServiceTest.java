@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,13 +32,16 @@ class JwtServiceTest {
         UUID userId = UUID.randomUUID();
         UUID companyId = UUID.randomUUID();
 
-        JwtService.TokenResult result = jwtService.generateToken(userId, "user-login", companyId, UserRole.PROVIDER);
+        List<String> permissions = List.of("menu.atendimento.operadora", "menu.emergencia");
+        JwtService.TokenResult result = jwtService.generateToken(
+                userId, "user-login", companyId, UserRole.PROVIDER, permissions);
 
         Claims claims = jwtService.parseClaims(result.token());
         assertThat(claims.getSubject()).isEqualTo(userId.toString());
         assertThat(claims.get("login", String.class)).isEqualTo("user-login");
         assertThat(claims.get("companyId", String.class)).isEqualTo(companyId.toString());
         assertThat(claims.get("role", String.class)).isEqualTo("PROVIDER");
+        assertThat(claims.get("permissions", List.class)).containsExactlyElementsOf(permissions);
 
         Date exp = claims.getExpiration();
         assertThat(exp.toInstant()).isAfter(Instant.now().minusSeconds(5));
