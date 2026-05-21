@@ -50,7 +50,7 @@ class AuthServiceTest {
     @Test
     void login_userNotFound_throwsInvalidCredentials() {
         UUID companyId = UUID.randomUUID();
-        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.empty());
+        when(userRepository.findByLoginAndCompany_IdForLogin("user", companyId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.login(companyId, "user", "secret"))
                 .isInstanceOf(InvalidCredentialsException.class);
@@ -63,7 +63,7 @@ class AuthServiceTest {
         UUID companyId = UUID.randomUUID();
         User user = org.mockito.Mockito.mock(User.class);
         when(user.getPasswordHash()).thenReturn("stored-hash");
-        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.of(user));
+        when(userRepository.findByLoginAndCompany_IdForLogin("user", companyId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong", "stored-hash")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.login(companyId, "user", "wrong"))
@@ -108,9 +108,9 @@ class AuthServiceTest {
         when(user.getRole()).thenReturn(UserRole.PROVIDER);
 
         List<String> permissions = List.of("menu.atendimento.operadora", "menu.atendimentos.historico");
-        when(userRepository.findByLoginAndCompany_IdWithAccessGroups("user", companyId)).thenReturn(Optional.of(user));
+        when(userRepository.findByLoginAndCompany_IdForLogin("user", companyId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("secret", "stored-hash")).thenReturn(true);
-        when(userPermissionService.resolvePermissionCodes(user)).thenReturn(permissions);
+        when(userPermissionService.resolvePermissionCodes(userId)).thenReturn(permissions);
         when(jwtService.generateToken(userId, "user", companyId, UserRole.PROVIDER, permissions))
                 .thenReturn(new JwtService.TokenResult("jwt-token-value", expiresAt));
 
@@ -135,6 +135,6 @@ class AuthServiceTest {
         assertThat(response.company().address().postalCode()).isEqualTo("01310100");
         assertThat(response.company().address().street()).isEqualTo("Av. Paulista");
         verify(jwtService).generateToken(eq(userId), eq("user"), eq(companyId), eq(UserRole.PROVIDER), eq(permissions));
-        verify(userPermissionService).resolvePermissionCodes(user);
+        verify(userPermissionService).resolvePermissionCodes(userId);
     }
 }

@@ -7,6 +7,8 @@ import com.neat.sgcbackofficebackend.service.AttendancePrerequisiteException;
 import com.neat.sgcbackofficebackend.service.AttendanceValidationException;
 import com.neat.sgcbackofficebackend.service.RbacValidationException;
 import com.neat.sgcbackofficebackend.service.ResourceNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -22,6 +24,11 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 @RestControllerAdvice
 public class RestExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);
+
+    private static final String GENERIC_ERROR_MESSAGE =
+            "Não foi possível concluir a operação. Tente novamente em instantes.";
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex, WebRequest request) {
@@ -118,6 +125,18 @@ public class RestExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Map.of(
                         "message", ex.getMessage(),
+                        "path", request.getDescription(false).replace("uri=", ""),
+                        "timestamp", Instant.now().toString()
+                ));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleUnexpected(Exception ex, WebRequest request) {
+        log.error("Unhandled error on {}", request.getDescription(false), ex);
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                        "message", GENERIC_ERROR_MESSAGE,
                         "path", request.getDescription(false).replace("uri=", ""),
                         "timestamp", Instant.now().toString()
                 ));

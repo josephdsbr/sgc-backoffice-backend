@@ -1,7 +1,5 @@
 package com.neat.sgcbackofficebackend.service;
 
-import com.neat.sgcbackofficebackend.entity.AccessGroup;
-import com.neat.sgcbackofficebackend.entity.Permission;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -11,10 +9,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,46 +25,40 @@ class UserPermissionServiceTest {
     private UserPermissionService userPermissionService;
 
     @Test
-    void resolvePermissionCodes_unionsDistinctCodesFromActiveGroups() {
-        Permission p1 = permission("menu.a", true);
-        Permission p2 = permission("menu.b", true);
-        Permission inactive = permission("menu.inactive", false);
+    void resolvePermissionCodes_byUserId_queriesRepository() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.findActivePermissionCodesByUserId(userId))
+                .thenReturn(List.of("menu.a", "menu.b"));
 
-        AccessGroup g1 = group("G1", true, List.of(p1, p2));
-        AccessGroup g2 = group("G2", true, List.of(p2, inactive));
-        AccessGroup inactiveGroup = group("G3", false, List.of(permission("menu.x", true)));
-
-        User user = new User();
-        user.setAccessGroups(List.of(g1, g2, inactiveGroup));
-
-        List<String> codes = userPermissionService.resolvePermissionCodes(user);
-
-        assertThat(codes).containsExactly("menu.a", "menu.b");
+        assertThat(userPermissionService.resolvePermissionCodes(userId))
+                .containsExactly("menu.a", "menu.b");
     }
 
     @Test
-    void resolvePermissionCodes_byUserId_loadsFromRepository() {
+    void resolvePermissionCodes_byUserId_notFound_throws() {
         UUID userId = UUID.randomUUID();
-        User user = new User();
-        user.setAccessGroups(List.of(group("G", true, List.of(permission("menu.emergencia", true)))));
-        when(userRepository.findByIdWithAccessGroups(userId)).thenReturn(Optional.of(user));
+        when(userRepository.existsById(userId)).thenReturn(false);
 
-        assertThat(userPermissionService.resolvePermissionCodes(userId))
+        assertThatThrownBy(() -> userPermissionService.resolvePermissionCodes(userId))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void resolvePermissionCodes_byUserEntity_delegatesToUserId() {
+        UUID userId = UUID.randomUUID();
+        User user = org.mockito.Mockito.mock(User.class);
+        when(user.getId()).thenReturn(userId);
+        when(userRepository.existsById(userId)).thenReturn(true);
+        when(userRepository.findActivePermissionCodesByUserId(userId))
+                .thenReturn(List.of("menu.emergencia"));
+
+        assertThat(userPermissionService.resolvePermissionCodes(user))
                 .containsExactly("menu.emergencia");
     }
 
-    private static Permission permission(String code, boolean active) {
-        Permission p = new Permission();
-        p.setCode(code);
-        p.setActive(active);
-        return p;
-    }
-
-    private static AccessGroup group(String name, boolean active, List<Permission> permissions) {
-        AccessGroup g = new AccessGroup();
-        g.setName(name);
-        g.setActive(active);
-        g.setPermissions(permissions);
-        return g;
+    @Test
+    void resolvePermissionCodes_nullUser_returnsEmpty() {
+        assertThat(userPermissionService.resolvePermissionCodes((User) null)).isEmpty();
     }
 }

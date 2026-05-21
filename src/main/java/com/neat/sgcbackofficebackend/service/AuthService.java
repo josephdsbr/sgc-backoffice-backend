@@ -40,15 +40,15 @@ public class AuthService {
      */
     @Transactional(readOnly = true)
     public LoginResponse login(UUID companyId, String login, String password) {
-        User user = userRepository.findByLoginAndCompany_IdWithAccessGroups(login, companyId)
-                .orElseThrow(() -> new InvalidCredentialsException());
+        User user = userRepository.findByLoginAndCompany_IdForLogin(login, companyId)
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
 
         UserRole role = user.getRole() != null ? user.getRole() : UserRole.PROVIDER;
-        var permissionCodes = userPermissionService.resolvePermissionCodes(user);
+        var permissionCodes = userPermissionService.resolvePermissionCodes(user.getId());
         JwtService.TokenResult result = jwtService.generateToken(
                 user.getId(),
                 user.getLogin(),
