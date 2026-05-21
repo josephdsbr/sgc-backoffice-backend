@@ -62,7 +62,7 @@ public class AuthService {
         );
 
         log.info(
-                "Login successful: userId={}, companyId={}, login={}, role={}, permissionCount={}",
+                "AuthService.login - info - Login successful: userId={}, companyId={}, login={}, role={}, permissionCount={}",
                 user.getId(),
                 companyId,
                 login,

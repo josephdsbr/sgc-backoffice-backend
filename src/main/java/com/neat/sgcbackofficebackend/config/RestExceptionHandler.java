@@ -45,7 +45,7 @@ public class RestExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInvalidCredentials(InvalidCredentialsException ex, WebRequest request) {
         String path = request.getDescription(false).replace("uri=", "");
         log.warn(
-                "Login failed: reason={}, companyId={}, login={}, userId={}, path={}",
+                "RestExceptionHandler.handleInvalidCredentials - warn - Login failed: reason={}, companyId={}, login={}, userId={}, path={}",
                 ex.getReason(),
                 ex.getCompanyId(),
                 ex.getLogin(),
@@ -143,9 +143,17 @@ public class RestExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleUnexpected(Exception ex, WebRequest request) {
         String path = request.getDescription(false).replace("uri=", "");
         if (path.contains("/api/auth/login")) {
-            log.error("Login failed with unexpected error: path={}", path, ex);
+            log.error(
+                    "RestExceptionHandler.handleUnexpected - error - Login failed with unexpected error: path={}",
+                    path,
+                    ex
+            );
         } else {
-            log.error("Unhandled error: path={}", path, ex);
+            log.error(
+                    "RestExceptionHandler.handleUnexpected - error - Unhandled error: path={}",
+                    path,
+                    ex
+            );
         }
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)

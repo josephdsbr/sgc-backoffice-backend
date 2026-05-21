@@ -16,6 +16,7 @@ API Spring Boot do backoffice SGC (operadora, prestadoras, atendimentos, emergê
 - **Java 21**, Spring Boot 4, PostgreSQL 16, `ddl-auto: validate` — schema só via Flyway.
 - Pacote base: `com.neat.sgcbackofficebackend`.
 - Mudanças mínimas; seguir padrões existentes no arquivo vizinho.
+- **Logs**: sempre em fluxos relevantes; mensagem `Class.Method - info|warn|error|debug - …` (ver [sgc-java-api — Logs](.cursor/skills/sgc-java-api/SKILL.md#logs)).
 - Commits e PRs **somente** se o usuário pedir.
 - Credenciais demo: [docs/CREDENCIAIS_SEED_AMBIENTE_DEMO.md](docs/CREDENCIAIS_SEED_AMBIENTE_DEMO.md) e migration `V38` (senha `Password`).
 
