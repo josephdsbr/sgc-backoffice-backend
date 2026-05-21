@@ -9,6 +9,8 @@ import com.neat.sgcbackofficebackend.entity.Company;
 import com.neat.sgcbackofficebackend.entity.User;
 import com.neat.sgcbackofficebackend.entity.UserRole;
 import com.neat.sgcbackofficebackend.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,8 @@ import java.util.UUID;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -41,10 +45,10 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(UUID companyId, String login, String password) {
         User user = userRepository.findByLoginAndCompany_IdForLogin(login, companyId)
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> InvalidCredentialsException.userNotFound(companyId, login));
 
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new InvalidCredentialsException();
+            throw InvalidCredentialsException.invalidPassword(companyId, login, user.getId());
         }
 
         UserRole role = user.getRole() != null ? user.getRole() : UserRole.PROVIDER;
@@ -55,6 +59,15 @@ public class AuthService {
                 user.getCompany().getId(),
                 role,
                 permissionCodes
+        );
+
+        log.info(
+                "Login successful: userId={}, companyId={}, login={}, role={}, permissionCount={}",
+                user.getId(),
+                companyId,
+                login,
+                role,
+                permissionCodes.size()
         );
 
         return new LoginResponse(
