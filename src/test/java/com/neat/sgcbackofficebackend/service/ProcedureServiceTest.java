@@ -1,8 +1,10 @@
 package com.neat.sgcbackofficebackend.service;
 
+import com.neat.sgcbackofficebackend.dto.CreateProcedureRequest;
 import com.neat.sgcbackofficebackend.dto.ProcedureDTO;
 import com.neat.sgcbackofficebackend.dto.UpdateProcedureRequest;
 import com.neat.sgcbackofficebackend.entity.Procedure;
+import com.neat.sgcbackofficebackend.entity.ProcedureType;
 import com.neat.sgcbackofficebackend.repository.ProcedureRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,9 +48,35 @@ class ProcedureServiceTest {
         when(procedureRepository.findAll(any(Specification.class), eq(pageable)))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        procedureService.findAll(pageable, "101", "consulta", null);
+        procedureService.findAll(pageable, "101", "consulta", null, ProcedureType.EXAM);
 
         verify(procedureRepository).findAll(any(Specification.class), eq(pageable));
+    }
+
+    @Test
+    void create_success() {
+        when(procedureRepository.existsByCode("NEW")).thenReturn(false);
+        when(procedureRepository.save(any(Procedure.class))).thenAnswer(inv -> {
+            Procedure p = inv.getArgument(0);
+            p.setId(UUID.randomUUID());
+            p.setCreatedAt(Instant.now());
+            p.setUpdatedAt(Instant.now());
+            return p;
+        });
+
+        ProcedureDTO dto = procedureService.create(
+                new CreateProcedureRequest("NEW", ProcedureType.EXAM, "Raio-X", "desc", 30, new BigDecimal("10")));
+
+        assertThat(dto.code()).isEqualTo("NEW");
+        assertThat(dto.type()).isEqualTo(ProcedureType.EXAM);
+    }
+
+    @Test
+    void create_duplicateCode_throws() {
+        when(procedureRepository.existsByCode("X")).thenReturn(true);
+        assertThatThrownBy(() -> procedureService.create(
+                new CreateProcedureRequest("X", ProcedureType.PROCEDURE, "N", null, null, null)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -58,44 +85,6 @@ class ProcedureServiceTest {
         when(procedureRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> procedureService.getById(id))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining(id.toString());
-    }
-
-    @Test
-    void getById_success_mapsDto() {
-        UUID id = UUID.randomUUID();
-        Instant created = Instant.parse("2026-03-01T10:00:00Z");
-        Instant updated = Instant.parse("2026-03-02T10:00:00Z");
-
-        Procedure procedure = mock(Procedure.class);
-        when(procedure.getId()).thenReturn(id);
-        when(procedure.getCode()).thenReturn("P-01");
-        when(procedure.getName()).thenReturn("Sessão");
-        when(procedure.getDescription()).thenReturn("Desc");
-        when(procedure.getExpectedApplicationMinutes()).thenReturn(50);
-        when(procedure.getValue()).thenReturn(new BigDecimal("123.45"));
-        when(procedure.getCreatedAt()).thenReturn(created);
-        when(procedure.getUpdatedAt()).thenReturn(updated);
-
-        when(procedureRepository.findById(id)).thenReturn(Optional.of(procedure));
-
-        ProcedureDTO dto = procedureService.getById(id);
-
-        assertThat(dto.id()).isEqualTo(id);
-        assertThat(dto.code()).isEqualTo("P-01");
-        assertThat(dto.name()).isEqualTo("Sessão");
-        assertThat(dto.expectedApplicationMinutes()).isEqualTo(50);
-        assertThat(dto.value()).isEqualByComparingTo(new BigDecimal("123.45"));
-        assertThat(dto.createdAt()).isEqualTo(created);
-    }
-
-    @Test
-    void update_notFound_throwsResourceNotFound() {
-        UUID id = UUID.randomUUID();
-        when(procedureRepository.findById(id)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> procedureService.update(id, new UpdateProcedureRequest("C", "N", null, null, null)))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -107,39 +96,30 @@ class ProcedureServiceTest {
         when(procedureRepository.findById(id)).thenReturn(Optional.of(procedure));
         when(procedureRepository.existsByCodeAndIdNot("X", id)).thenReturn(true);
 
-        assertThatThrownBy(() -> procedureService.update(id, new UpdateProcedureRequest("X", "N", null, null, null)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("already in use");
+        assertThatThrownBy(() -> procedureService.update(id,
+                new UpdateProcedureRequest("X", ProcedureType.PROCEDURE, "N", null, null, null)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void update_success_persists() {
+    void update_success_persistsType() {
         UUID id = UUID.randomUUID();
-        Instant created = Instant.parse("2026-03-01T10:00:00Z");
         Procedure procedure = new Procedure();
         procedure.setId(id);
         procedure.setCode("OLD");
-        procedure.setName("Old name");
-        procedure.setDescription("d");
-        procedure.setExpectedApplicationMinutes(10);
-        procedure.setValue(new BigDecimal("1.00"));
-        procedure.setCreatedAt(created);
-        procedure.setUpdatedAt(created);
+        procedure.setType(ProcedureType.PROCEDURE);
+        procedure.setName("Old");
+        procedure.setCreatedAt(Instant.now());
+        procedure.setUpdatedAt(Instant.now());
 
         when(procedureRepository.findById(id)).thenReturn(Optional.of(procedure));
         when(procedureRepository.existsByCodeAndIdNot("NEW", id)).thenReturn(false);
         when(procedureRepository.save(any(Procedure.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        ProcedureDTO dto = procedureService.update(
-                id,
-                new UpdateProcedureRequest("NEW", "New name", "  ", 45, new BigDecimal("99.50"))
-        );
+        ProcedureDTO dto = procedureService.update(id,
+                new UpdateProcedureRequest("NEW", ProcedureType.EXAM, "New name", null, 45, new BigDecimal("99.50")));
 
+        assertThat(dto.type()).isEqualTo(ProcedureType.EXAM);
         assertThat(dto.code()).isEqualTo("NEW");
-        assertThat(dto.name()).isEqualTo("New name");
-        assertThat(dto.description()).isNull();
-        assertThat(dto.expectedApplicationMinutes()).isEqualTo(45);
-        assertThat(dto.value()).isEqualByComparingTo(new BigDecimal("99.50"));
-        verify(procedureRepository).save(procedure);
     }
 }

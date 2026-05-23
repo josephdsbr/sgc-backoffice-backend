@@ -79,15 +79,25 @@ public class Company {
 
     public UUID getId() { return id; }
     public CompanyType getCompanyType() { return companyType; }
+    public void setCompanyType(CompanyType companyType) { this.companyType = companyType; }
     public String getCnpj() { return cnpj; }
+    public void setCnpj(String cnpj) { this.cnpj = cnpj; }
     public String getLegalName() { return legalName; }
+    public void setLegalName(String legalName) { this.legalName = legalName; }
     public String getTradeName() { return tradeName; }
+    public void setTradeName(String tradeName) { this.tradeName = tradeName; }
     public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
     public String getWebsite() { return website; }
+    public void setWebsite(String website) { this.website = website; }
     public String getPrimaryPhone() { return primaryPhone; }
+    public void setPrimaryPhone(String primaryPhone) { this.primaryPhone = primaryPhone; }
     public String getSecondaryPhone() { return secondaryPhone; }
+    public void setSecondaryPhone(String secondaryPhone) { this.secondaryPhone = secondaryPhone; }
     public Boolean getActive() { return active; }
+    public void setActive(Boolean active) { this.active = active; }
     public Address getAddress() { return address; }
+    public void setAddress(Address address) { this.address = address; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

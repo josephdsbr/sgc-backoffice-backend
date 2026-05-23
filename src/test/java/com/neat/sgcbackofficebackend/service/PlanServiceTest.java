@@ -4,6 +4,7 @@ import com.neat.sgcbackofficebackend.dto.PlanDTO;
 import com.neat.sgcbackofficebackend.dto.ProcedureSummaryDTO;
 import com.neat.sgcbackofficebackend.entity.Plan;
 import com.neat.sgcbackofficebackend.entity.Procedure;
+import com.neat.sgcbackofficebackend.entity.ProcedureType;
 import com.neat.sgcbackofficebackend.repository.PlanRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,11 +78,13 @@ class PlanServiceTest {
         Procedure proc1 = mock(Procedure.class);
         when(proc1.getId()).thenReturn(p1);
         when(proc1.getCode()).thenReturn("C1");
+        when(proc1.getType()).thenReturn(ProcedureType.PROCEDURE);
         when(proc1.getName()).thenReturn("Nome A");
 
         Procedure proc2 = mock(Procedure.class);
         when(proc2.getId()).thenReturn(p2);
         when(proc2.getCode()).thenReturn("C2");
+        when(proc2.getType()).thenReturn(ProcedureType.PROCEDURE);
         when(proc2.getName()).thenReturn("Nome B");
 
         Plan plan = mock(Plan.class);
@@ -98,8 +101,8 @@ class PlanServiceTest {
 
         assertThat(dto.procedures()).hasSize(2);
         assertThat(dto.procedures()).containsExactly(
-                new ProcedureSummaryDTO(p1, "C1", "Nome A"),
-                new ProcedureSummaryDTO(p2, "C2", "Nome B")
+                new ProcedureSummaryDTO(p1, "C1", com.neat.sgcbackofficebackend.entity.ProcedureType.PROCEDURE, "Nome A"),
+                new ProcedureSummaryDTO(p2, "C2", com.neat.sgcbackofficebackend.entity.ProcedureType.PROCEDURE, "Nome B")
         );
     }
 }

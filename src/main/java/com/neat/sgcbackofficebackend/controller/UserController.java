@@ -1,8 +1,10 @@
 package com.neat.sgcbackofficebackend.controller;
 
 import com.neat.sgcbackofficebackend.dto.CreateUserRequest;
+import com.neat.sgcbackofficebackend.dto.UpdateUserPermissionsRequest;
 import com.neat.sgcbackofficebackend.dto.UpdateUserRequest;
 import com.neat.sgcbackofficebackend.dto.UserDTO;
+import com.neat.sgcbackofficebackend.security.SecurityUtils;
 import com.neat.sgcbackofficebackend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -52,9 +55,24 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasRole('OPERATOR')")
-    @Operation(summary = "Cadastrar usuário", description = "Cria usuário com role legado e grupos RBAC (groupIds)")
+    @Operation(summary = "Cadastrar usuário (operador)", description = "Cria usuário com role legado e grupos RBAC (groupIds)")
     public ResponseEntity<UserDTO> create(@Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(request));
+    }
+
+    @PostMapping("/admin")
+    @Operation(summary = "Cadastrar usuário (administrador)", description = "OPERATOR ou permissão action.admin.create_user; escopo em empresas prestadoras")
+    public ResponseEntity<UserDTO> createAsAdmin(@Valid @RequestBody CreateUserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(userService.createAsAdmin(request, SecurityUtils.requireCurrentUser()));
+    }
+
+    @PatchMapping("/{id}/permissions")
+    @Operation(summary = "Ajustar permissões do usuário", description = "Substitui groupIds do usuário. OPERATOR ou action.admin.manage_user_permissions")
+    public ResponseEntity<UserDTO> updatePermissions(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateUserPermissionsRequest request) {
+        return ResponseEntity.ok(userService.updatePermissions(id, request, SecurityUtils.requireCurrentUser()));
     }
 
     @PutMapping("/{id}")

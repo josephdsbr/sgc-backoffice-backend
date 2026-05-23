@@ -35,11 +35,14 @@ class UserServiceTest {
     @Mock
     private AccessGroupService accessGroupService;
 
+    @Mock
+    private CompanyService companyService;
+
     private UserService userService;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, companyRepository, passwordEncoder, accessGroupService);
+        userService = new UserService(userRepository, companyRepository, passwordEncoder, accessGroupService, companyService);
     }
 
     @Test

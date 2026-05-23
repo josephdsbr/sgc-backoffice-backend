@@ -2,6 +2,8 @@ package com.neat.sgcbackofficebackend.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,6 +35,10 @@ public class Procedure {
 
     @Column(name = "code", nullable = false, length = 50)
     private String code;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false, length = 20)
+    private ProcedureType type = ProcedureType.PROCEDURE;
 
     @Column(name = "name", nullable = false, length = 255)
     private String name;
@@ -69,6 +75,8 @@ public class Procedure {
     public List<Plan> getPlans() { return plans; }
     public String getCode() { return code; }
     public void setCode(String code) { this.code = code; }
+    public ProcedureType getType() { return type; }
+    public void setType(ProcedureType type) { this.type = type; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }

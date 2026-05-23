@@ -1,6 +1,8 @@
 package com.neat.sgcbackofficebackend.service;
 
+import com.neat.sgcbackofficebackend.dto.ChangePasswordRequest;
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
+import com.neat.sgcbackofficebackend.security.JwtPrincipal;
 import com.neat.sgcbackofficebackend.dto.LoginAddressDTO;
 import com.neat.sgcbackofficebackend.dto.LoginCompanyDTO;
 import com.neat.sgcbackofficebackend.dto.LoginUserDTO;
@@ -77,6 +79,20 @@ public class AuthService {
                 toLoginUser(user, role),
                 toLoginCompany(user.getCompany())
         );
+    }
+
+    @Transactional
+    public void changePassword(JwtPrincipal principal, ChangePasswordRequest request) {
+        User user = userRepository.findById(principal.userId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw InvalidCredentialsException.invalidPassword(
+                    user.getCompany().getId(), user.getLogin(), user.getId());
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+        log.info("AuthService.changePassword - info - Password changed: userId={}, companyId={}",
+                user.getId(), user.getCompany().getId());
     }
 
     private static LoginUserDTO toLoginUser(User user, UserRole role) {

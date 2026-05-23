@@ -15,4 +15,6 @@ public interface ProcedureRepository extends JpaRepository<Procedure, UUID>, Jpa
     List<Procedure> findByPlanId(@Param("planId") UUID planId);
 
     boolean existsByCodeAndIdNot(String code, UUID id);
+
+    boolean existsByCode(String code);
 }

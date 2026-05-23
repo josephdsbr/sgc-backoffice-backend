@@ -48,6 +48,6 @@ public class PlanService {
     }
 
     private ProcedureSummaryDTO toSummary(Procedure p) {
-        return new ProcedureSummaryDTO(p.getId(), p.getCode(), p.getName());
+        return new ProcedureSummaryDTO(p.getId(), p.getCode(), p.getType(), p.getName());
     }
 }

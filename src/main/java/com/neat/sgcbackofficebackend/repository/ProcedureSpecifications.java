@@ -1,6 +1,7 @@
 package com.neat.sgcbackofficebackend.repository;
 
 import com.neat.sgcbackofficebackend.entity.Procedure;
+import com.neat.sgcbackofficebackend.entity.ProcedureType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -17,10 +18,18 @@ public final class ProcedureSpecifications {
     /**
      * Filtros opcionais combinados com AND (trechos case-insensitive em código, nome e descrição).
      */
-    public static Specification<Procedure> withFilters(String codeContains, String nameContains, String descriptionContains) {
+    public static Specification<Procedure> withFilters(
+            String codeContains,
+            String nameContains,
+            String descriptionContains,
+            ProcedureType type
+    ) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            if (type != null) {
+                predicates.add(cb.equal(root.get("type"), type));
+            }
             if (codeContains != null && !codeContains.isBlank()) {
                 String pattern = "%" + escapeLike(codeContains.trim().toLowerCase()) + "%";
                 predicates.add(cb.like(cb.lower(root.get("code")), pattern, LIKE_ESCAPE));

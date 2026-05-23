@@ -26,11 +26,14 @@ class CompanyServiceTest {
     @Mock
     private CompanyRepository companyRepository;
 
+    @Mock
+    private com.neat.sgcbackofficebackend.repository.AddressRepository addressRepository;
+
     private CompanyService companyService;
 
     @BeforeEach
     void setUp() {
-        companyService = new CompanyService(companyRepository);
+        companyService = new CompanyService(companyRepository, addressRepository);
     }
 
     @Test

@@ -1,7 +1,9 @@
 package com.neat.sgcbackofficebackend.controller;
 
+import com.neat.sgcbackofficebackend.dto.ChangePasswordRequest;
 import com.neat.sgcbackofficebackend.dto.LoginRequest;
 import com.neat.sgcbackofficebackend.dto.LoginResponse;
+import com.neat.sgcbackofficebackend.security.SecurityUtils;
 import com.neat.sgcbackofficebackend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,5 +39,12 @@ public class AuthController {
                 request.password()
         );
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/change-password")
+    @Operation(summary = "Trocar senha", description = "Usuário autenticado altera a própria senha informando a senha atual")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(SecurityUtils.requireCurrentUser(), request);
+        return ResponseEntity.noContent().build();
     }
 }

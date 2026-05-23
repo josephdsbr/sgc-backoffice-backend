@@ -44,4 +44,28 @@ public final class SecurityUtils {
             throw new AccessDeniedException("Company scope mismatch");
         }
     }
+
+    public static boolean hasPermission(String permissionCode) {
+        JwtPrincipal p = requireCurrentUser();
+        if (p.role() == UserRole.OPERATOR) {
+            return true;
+        }
+        return p.permissions().contains(permissionCode);
+    }
+
+    public static void requirePermission(String permissionCode) {
+        if (!hasPermission(permissionCode)) {
+            throw new AccessDeniedException("Missing permission: " + permissionCode);
+        }
+    }
+
+    public static void requireOperatorOrPermission(String permissionCode) {
+        JwtPrincipal p = requireCurrentUser();
+        if (p.role() == UserRole.OPERATOR) {
+            return;
+        }
+        if (!p.permissions().contains(permissionCode)) {
+            throw new AccessDeniedException("Missing permission: " + permissionCode);
+        }
+    }
 }
